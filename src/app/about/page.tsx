@@ -11,6 +11,7 @@ export const metadata: Metadata = { title: 'About', description: 'Who Lokesh Bab
 export default function About() {
   return (
     <>
+      <div className="sheet">
       <div className="wrap page">
         <div className="about-top">
           <div className="prose">
@@ -38,6 +39,7 @@ export default function About() {
             <p>I also spend a lot of time on personal finance: how money grows, how income can keep arriving without you, and how early that can buy freedom.</p>
           </div>
         </section>
+      </div>
       </div>
       <Footer />
     </>

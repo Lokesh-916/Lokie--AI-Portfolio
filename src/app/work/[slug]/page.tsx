@@ -28,6 +28,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <>
+      <div className="sheet">
       <article className="product">
         <header className="wrap opening">
           <span className="eyebrow">{p.kind}{p.team ? ', built with a team' : ''}</span>
@@ -50,6 +51,7 @@ export default async function ProjectPage({ params }: Props) {
         <section className="wrap built"><h2>Built with</h2><Tech items={p.stack} /></section>
         <Link href={`/work/${next.slug}`} className="upnext"><span>Next up</span><h2>{next.name}</h2><p>{next.line}</p></Link>
       </article>
+      </div>
       <Footer />
     </>
   );

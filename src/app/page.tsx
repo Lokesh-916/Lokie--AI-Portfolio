@@ -1,61 +1,80 @@
-/* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowRight, ArrowUp } from 'lucide-react';
+import { Doodle } from '@/components/Doodle';
 import { Footer } from '@/components/Footer';
-import { Orb } from '@/components/Orb';
-import { Orbits } from '@/components/Orbits';
-import { Ring } from '@/components/home/Ring';
-import { Show } from '@/components/home/Show';
+import { Climb } from '@/components/home/Climb';
+import type { DoodleName } from '@/content/doodles';
 import { PROJECTS } from '@/content/projects';
-import { CLIMB, CURVE } from '@/content/site';
+import { CLIMB, EXPERIENCE } from '@/content/site';
+import { STOP } from '@/world/route';
+
+const by = (slug: string) => PROJECTS.find((p) => p.slug === slug)!;
+// Each stop on the road is a project, and the terrain there behaves like the project does
+const RIDE: { slug: keyof typeof STOP; doodle: DoodleName; side: 1 | -1; aside: string }[] = [
+  { slug: 'mr-video', doodle: 'film', side: 1, aside: 'every clip goes to a node' },
+  { slug: 'case-diary', doodle: 'files', side: 1, aside: 'it has read all of these' },
+  { slug: 'protoflow', doodle: 'gate', side: -1, aside: 'seven gates, one repair' },
+  { slug: 'sevasetu', doodle: 'bridge', side: 1, aside: 'setu means bridge' },
+  { slug: 'croporia', doodle: 'leaf', side: -1, aside: 'mind the crops' },
+];
+const MORE = PROJECTS.filter((p) => !(p.slug in STOP));
+
+function Stop({ slug, doodle, side, aside }: (typeof RIDE)[number]) {
+  const p = by(slug), fact = p.facts?.[0];
+  return (
+    <section className={`chapter ${side > 0 ? 'left' : 'right'}`} data-stop={STOP[slug]} data-side={-side}>
+      <div className="card">
+        <Doodle name={doodle} />
+        <h2>{p.name}</h2>
+        <p>{p.line}.</p>
+        {fact && <p className="fact"><b>{fact.value}</b> {fact.label}</p>}
+        <Link href={`/work/${p.slug}`} className="btn">Look inside <ArrowRight size={18} aria-hidden="true" /></Link>
+        <span className="scrawl" aria-hidden="true">{aside}</span>
+      </div>
+    </section>
+  );
+}
+const Line = ({ n, stop }: { n: number; stop: number }) => (
+  <section className="chapter line" data-stop={stop}><div><h2>{CLIMB[n].title}</h2><p>{CLIMB[n].text}</p></div></section>
+);
 
 export default function Home() {
   return (
     <>
-      <Show />
-
-      <section className="hero">
-        <h1 aria-label="Lokesh Babu">{'Lokesh'.split('').map((l, i) => <i key={i} aria-hidden="true">{l}</i>)}</h1>
-        <img className="person" src="/art/trio.webp" width={1400} height={917} fetchPriority="high" alt="Sketch of Lokesh leaning on his Himalayan 450 with a German Shepherd beside him" />
-        <div className="notes">
+      <Climb />
+      <section className="chapter front" data-stop={STOP.start}>
+        <h1 className="sr-only">Lokesh Babu, AI Engineer</h1>
+        <div className="intro">
           <p>AI engineer. I take AI systems apart until I know why they work.</p>
-          <div className="acts">
-            <Link href="/work" className="btn">See my work</Link>
-            <Link href="/chat" className="btn soft">Ask me anything</Link>
-          </div>
+          <div className="acts"><Link href="/work" className="btn">See my work</Link><Link href="/chat" className="btn soft">Ask me anything</Link></div>
+        </div>
+        <span className="scrawl cue" aria-hidden="true">scroll to ride<svg viewBox="0 0 60 90"><path pathLength={100} d="M12 6Q50 18 34 44T38 82M22 68L38 83L50 65" /></svg></span>
+      </section>
+      <Line n={0} stop={78} />
+      {RIDE.map((r) => <Stop key={r.slug} {...r} />)}
+      <Line n={1} stop={922} />
+      <Stop slug="deep-dehazing" doodle="mist" side={1} aside="better" />
+      <Line n={2} stop={1046} />
+      <section className="chapter left" data-stop={STOP.stones} data-side={-1}>
+        <div className="card">
+          <Doodle name="road" />
+          <h2>Three milestones</h2>
+          <ul className="jobs">{EXPERIENCE.map((e) => <li key={e.company}><b>{e.company}</b><span>{e.role}, {e.from} to {e.to}</span></li>)}</ul>
+          <Link href="/experience" className="btn">What I did there <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
       </section>
-
-      <section className="climb" aria-label="How I work">
-        <div className="pin">
-          {CLIMB.map((c) => <div className="step" key={c.title}><h2>{c.title}</h2><p>{c.text}</p></div>)}
+      <section className="chapter right" data-stop={1180} data-side={1}>
+        <div className="card">
+          <h2>{MORE.length} side roads</h2>
+          <ul className="roads">{MORE.map((p) => <li key={p.slug}><Link href={`/work/${p.slug}`}>{p.name}</Link></li>)}</ul>
+          <Link href="/work" className="btn">All {PROJECTS.length} projects <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
       </section>
-
-      <section className="shelf">
-        <div className="wrap top">
-          <h2>Take a closer look</h2>
-          <Link href="/work" className="more">All {PROJECTS.length} projects <ChevronRight size={20} aria-hidden="true" /></Link>
-        </div>
-        <Ring />
-      </section>
-
-      <div className="curve" aria-hidden="true">
-        <svg viewBox="0 0 1600 420" preserveAspectRatio="xMidYMid slice">
-          <path id="wave" d="M-200 250C100 40 330 60 560 210S1000 400 1230 230S1600 40 1900 170" fill="none" />
-          <text><textPath href="#wave" startOffset="0">{CURVE.repeat(3)}</textPath></text>
-        </svg>
-      </div>
-
-      <section className="wrap pro">
-        <h2>What is inside</h2>
-        <div className="bento">
-          <div className="t-tools"><div className="tile"><div><h3>The whole stack, in motion</h3><p>From training a model to the screen it ends up on.</p></div><Orbits /></div></div>
-          <div className="t-now"><Link href="/experience" className="tile hot"><span>Right now</span><h3>AI developer at Forage AI</h3><p>I make agents that pull private equity data out of the web, and make sure it can be trusted.</p><ArrowRight aria-hidden="true" /></Link></div>
-          <div className="t-chat"><Link href="/chat" className="tile"><Orb /><h3>Talk to the AI version of me</h3><p>It knows my projects, and says so when it does not know something.</p></Link></div>
-          <div className="t-score"><Link href="/education" className="tile"><b className="huge">599<small>/600</small></b><p>in Class 10. The habit stayed.</p></Link></div>
-          <div className="t-uni"><Link href="/education" className="tile dark"><b className="huge">8.85</b><p>CGPA so far in AI and Data Science at IIITDM Kurnool</p></Link></div>
-          <div className="t-me"><Link href="/about" className="tile"><div><h3>Mountains, dogs, long rides</h3><p>The rest of me.</p></div><img src="/art/dog-walk.webp" alt="" width={760} height={466} loading="lazy" /></Link></div>
+      <section className="chapter camp" data-stop={STOP.camp}>
+        <div>
+          <h2>Sit down, ask me something</h2>
+          <form action="/chat" className="askbar"><input name="query" aria-label="Your question" placeholder="Why did MR. Video get faster?" maxLength={300} autoComplete="off" required /><button aria-label="Ask"><ArrowUp size={22} aria-hidden="true" /></button></form>
+          <p>An AI version of me answers. It says so when it does not know.</p>
         </div>
       </section>
       <Footer />

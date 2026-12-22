@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: 'Education', description: 'B.Tech in 
 export default function Education() {
   return (
     <>
+      <div className="sheet">
       <div className="wrap page">
         <h1>Where I studied</h1>
         <div className="route">
@@ -25,6 +26,7 @@ export default function Education() {
             </article>
           ))}
         </div>
+      </div>
       </div>
       <Footer />
     </>

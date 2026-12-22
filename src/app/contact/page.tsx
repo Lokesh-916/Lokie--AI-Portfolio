@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: 'Contact', description: 'Email, Linke
 export default function Contact() {
   return (
     <>
+      <div className="sheet">
       <div className="wrap page contact">
         <h1>Say hello</h1>
         <p className="lead">I am open to full-time AI Engineer roles, and always glad to hear about a problem worth solving.</p>
@@ -20,6 +21,7 @@ export default function Contact() {
         </div>
         <p className="muted">In a hurry? <Link className="link" href="/chat">The chat</Link> answers most questions right away.</p>
         <div className="stroll"><img src="/art/dog-walk.webp" alt="Sketch of a German Shepherd out for a walk" width={760} height={466} /></div>
+      </div>
       </div>
       <Footer />
     </>

@@ -120,4 +120,3 @@ export const ORBITS = [
   ['Node.js', 'scikit-learn', 'OpenCV', 'Flask', 'NumPy', 'Pandas', 'Linux', 'Git', 'MySQL', 'JavaScript', 'Streamlit', 'Tailwind'],
 ];
 
-export const CURVE = 'agents \u2022 retrieval \u2022 tool calling \u2022 computer vision \u2022 FastAPI \u2022 React \u2022 PyTorch \u2022 evaluation \u2022 ';

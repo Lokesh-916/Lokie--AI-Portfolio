@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: 'Experience', description: 'Internshi
 export default function Experience() {
   return (
     <>
+      <div className="sheet">
       <div className="wrap page">
         <h1>The road so far</h1>
         <div className="route">
@@ -27,6 +28,7 @@ export default function Experience() {
             </article>
           ))}
         </div>
+      </div>
       </div>
       <Footer />
     </>

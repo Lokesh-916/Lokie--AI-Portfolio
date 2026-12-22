@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: 'Work', description: 'Agents, machine
 export default function Work() {
   return (
     <>
+      <div className="sheet">
       <header className="wrap opening">
         <h1>Things I have built</h1>
         <p className="lead">Each one began with a problem I could describe in a sentence. Turn the dial.</p>
@@ -28,6 +29,7 @@ export default function Work() {
           ))}
         </div>
       </section>
+      </div>
       <Footer />
     </>
   );
