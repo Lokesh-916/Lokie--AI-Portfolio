@@ -40,7 +40,7 @@ export const PROJECTS: Project[] = [
       'When the lab GPU is free, a local LLM reads each posting and notes eligibility, pay and deadline.',
       'My batch gets the result as one message covering jobs, paid internships, hackathons and events.',
     ],
-    facts: [{ value: '95', label: 'career pages read' }, { value: '14,000', label: 'postings found, roughly' }, { value: '300', label: 'left after filtering, about' }],
+    facts: [{ value: '95', label: 'career pages read' }, { value: '~14,000', label: 'postings found' }, { value: '~300', label: 'left after filtering' }],
     stack: ['Python', 'Telegram', 'Local LLM'],
     code: 'https://github.com/Lokesh-916/Job-Search-Agent',
   },
@@ -53,7 +53,7 @@ export const PROJECTS: Project[] = [
       'Clips that are too dense are split into five-second pieces and retried automatically.',
       'Skipping low-motion segments and repeated captions cut vision model calls by about 49%.',
     ],
-    facts: [{ value: '577 s', label: 'total time, down from 761 s' }, { value: '73.3%', label: 'on a small benchmark, up from 66.7%' }],
+    facts: [{ value: '73.3%', label: 'on a small benchmark, up from 66.7%' }, { value: '761 s', label: 'before' }, { value: '577 s', label: 'after, for the same videos' }],
     stack: ['Python', 'LLaVA', 'Ollama', 'faster-whisper', 'asyncio'],
     code: 'https://github.com/Lokesh-916/MR-Video',
   },
@@ -214,6 +214,6 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export const RIDE_STOPS = ['case-diary', 'placement-feed', 'mr-video', 'sevasetu', 'croporia'].map(
+export const FEATURED = ['case-diary', 'placement-feed', 'mr-video', 'sevasetu', 'croporia'].map(
   (slug) => PROJECTS.find((p) => p.slug === slug)!
 );

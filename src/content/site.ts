@@ -76,3 +76,14 @@ export const SKILLS = [
   { name: 'Full stack', items: ['Python', 'JavaScript', 'SQL', 'FastAPI', 'Flask', 'Node.js', 'React', 'MongoDB'] },
   { name: 'Learning now', items: ['DevOps', 'Cloud infrastructure'] },
 ];
+
+// The parts of the wheel on the home page, front to back
+export const ANATOMY = [
+  { name: 'Guardrails', text: 'The brakes. If a claim has no source behind it, it does not reach the reader.' },
+  { name: 'The model', text: 'The hub that everything turns around. I choose it by testing on the real job, not on a leaderboard.' },
+  { name: 'Retrieval and tools', text: 'The spokes. They tie the model to facts and actions it does not have by itself.' },
+  { name: 'The backend', text: 'The rim. APIs, data and access rules that hold the shape when the load gets heavy.' },
+  { name: 'The interface', text: 'The tyre. It is the only part that touches the road, so it has to grip.' },
+];
+
+export const CURVE = 'agents \u2022 retrieval \u2022 tool calling \u2022 computer vision \u2022 FastAPI \u2022 React \u2022 PyTorch \u2022 evaluation \u2022 ';
