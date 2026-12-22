@@ -12,7 +12,6 @@ import { REPLACE_MARKER } from '@/lib/chat-stream';
 // Component imports
 import ChatBottombar from '@/components/chat/chat-bottombar';
 import ChatLanding from '@/components/chat/chat-landing';
-import ChatMessageContent from '@/components/chat/chat-message-content';
 import {
   ChatBubble,
   ChatBubbleMessage,
