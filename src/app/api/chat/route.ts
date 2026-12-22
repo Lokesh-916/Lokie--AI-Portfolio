@@ -1,5 +1,6 @@
 import Groq from "groq-sdk";
 import { SYSTEM_PROMPT, CLASSIFIER_PROMPT, OUT_OF_SCOPE_REPLY, FEATURED_PROJECTS } from "./prompt";
+import { isRateLimited } from "./rate-limit";
 import { REPLACE_MARKER } from "@/lib/chat-stream";
 
 interface Message {
@@ -87,6 +88,11 @@ function jsonResponse(body: object, status = 200) {
 
 export async function POST(req: Request) {
   try {
+    const visitor = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+    if (isRateLimited(visitor)) {
+      return jsonResponse({ error: "You're sending messages quickly. Give me a minute and try again." }, 429);
+    }
+
     const { messages } = await req.json();
 
     if (!messages || !Array.isArray(messages)) {
