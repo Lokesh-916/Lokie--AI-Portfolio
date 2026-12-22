@@ -4,7 +4,7 @@ import { Anybody, Hanken_Grotesk } from 'next/font/google';
 import { Glide } from '@/components/Glide';
 import { Loader } from '@/components/Loader';
 import { Nav } from '@/components/Nav';
-import { Ridges } from '@/components/Ridges';
+import { Landscape } from '@/components/Landscape';
 import { SITE_URL } from '@/content/site';
 import './globals.css';
 
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: gate }} />
       </head>
       <body>
-        <Ridges />
+        <Landscape />
         <Loader />
         <Nav />
         <Glide />
