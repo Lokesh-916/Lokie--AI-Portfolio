@@ -47,7 +47,9 @@ export const EXPERIENCE = [
   },
 ];
 
-export const EDUCATION = [
+interface School { school: string; course: string; from: string; to: string; place: string; score?: string; scoreLabel?: string; subjects: string[] }
+
+export const EDUCATION: School[] = [
   {
     school: 'IIITDM Kurnool',
     course: 'B.Tech in Artificial Intelligence and Data Science',
@@ -68,22 +70,54 @@ export const EDUCATION = [
     scoreLabel: 'Final score',
     subjects: ['Mathematics', 'Physics', 'Chemistry'],
   },
+  {
+    school: "Dr. KKR's Gowtham School",
+    course: 'Classes 9 and 10',
+    from: '2019',
+    to: '2021',
+    place: 'Nellore, Andhra Pradesh',
+    score: '599/600',
+    scoreLabel: 'Class 10 marks',
+    subjects: [],
+  },
+  {
+    school: 'Little Angels Public School',
+    course: 'Classes 3 to 8',
+    from: '2013',
+    to: '2019',
+    place: 'Chillakur, Andhra Pradesh',
+    subjects: [],
+  },
+  {
+    school: "N. St. Mathew's Public School",
+    course: 'LKG to Class 2',
+    from: '2009',
+    to: '2013',
+    place: 'Patamata, Vijayawada',
+    subjects: [],
+  },
 ];
 
 export const SKILLS = [
-  { name: 'AI systems', items: ['Agents and tool calling', 'RAG', 'LangChain', 'AutoGen', 'CrewAI', 'FAISS, Pinecone, Weaviate'] },
-  { name: 'Machine learning', items: ['PyTorch', 'TensorFlow', 'scikit-learn', 'Transformers', 'Computer vision', 'NLP'] },
-  { name: 'Full stack', items: ['Python', 'JavaScript', 'SQL', 'FastAPI', 'Flask', 'Node.js', 'React', 'MongoDB'] },
-  { name: 'Learning now', items: ['DevOps', 'Cloud infrastructure'] },
+  { name: 'AI systems', items: ['Agents and tool calling', 'RAG', 'LangChain', 'AutoGen', 'CrewAI', 'Hugging Face', 'Ollama', 'FAISS', 'Pinecone', 'Weaviate'] },
+  { name: 'Machine learning', items: ['PyTorch', 'TensorFlow', 'scikit-learn', 'Transformers', 'OpenCV', 'NumPy', 'Pandas', 'Computer vision', 'NLP'] },
+  { name: 'Full stack', items: ['Python', 'TypeScript', 'JavaScript', 'FastAPI', 'Flask', 'Node.js', 'Express', 'React', 'Next.js', 'MongoDB', 'MySQL'] },
+  { name: 'Learning now', items: ['Docker', 'Linux', 'DevOps', 'Cloud infrastructure'] },
 ];
 
-// The parts of the wheel on the home page, front to back
-export const ANATOMY = [
-  { name: 'Guardrails', text: 'The brakes. If a claim has no source behind it, it does not reach the reader.' },
-  { name: 'The model', text: 'The hub that everything turns around. I choose it by testing on the real job, not on a leaderboard.' },
-  { name: 'Retrieval and tools', text: 'The spokes. They tie the model to facts and actions it does not have by itself.' },
-  { name: 'The backend', text: 'The rim. APIs, data and access rules that hold the shape when the load gets heavy.' },
-  { name: 'The interface', text: 'The tyre. It is the only part that touches the road, so it has to grip.' },
+// Told while the camera flies through the valley on the home page
+export const CLIMB = [
+  { title: 'A demo is the easy part', text: 'It works once, on a clean example, with someone friendly at the keyboard.' },
+  { title: 'Then the fog rolls in', text: 'Messy data. Answers with no source. Agents that lose the thread halfway.' },
+  { title: 'I find out why it fails', text: 'I take the system apart, fix the cause and test it on the real job.' },
+  { title: 'And I build the whole way up', text: 'Models, retrieval, tools, backend and the screen people actually touch.' },
+];
+
+// Inner ring, middle ring, outer ring
+export const ORBITS = [
+  ['Python', 'PyTorch', 'LangChain', 'Hugging Face', 'FastAPI'],
+  ['React', 'TypeScript', 'TensorFlow', 'Ollama', 'CrewAI', 'MongoDB', 'Docker', 'Next.js'],
+  ['Node.js', 'scikit-learn', 'OpenCV', 'Flask', 'NumPy', 'Pandas', 'Linux', 'Git', 'MySQL', 'JavaScript', 'Streamlit', 'Tailwind'],
 ];
 
 export const CURVE = 'agents \u2022 retrieval \u2022 tool calling \u2022 computer vision \u2022 FastAPI \u2022 React \u2022 PyTorch \u2022 evaluation \u2022 ';

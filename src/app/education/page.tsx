@@ -19,8 +19,8 @@ export default function Education() {
                 <h2>{e.school}</h2>
                 <p className="lead">{e.course}</p>
                 <p className="muted">{e.place}</p>
-                <div><p className="score">{e.score}</p><p className="muted">{e.scoreLabel}</p></div>
-                <div className="tags">{e.subjects.map((s) => <span key={s}>{s}</span>)}</div>
+                {e.score && <div><p className="score">{e.score}</p><p className="muted">{e.scoreLabel}</p></div>}
+                {e.subjects.length > 0 && <div className="tags">{e.subjects.map((s) => <span key={s}>{s}</span>)}</div>}
               </div>
             </article>
           ))}

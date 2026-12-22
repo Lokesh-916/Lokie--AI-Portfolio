@@ -83,12 +83,14 @@ const PROJECTS: ProjectNotes[] = [
   {
     name: 'MR. Video',
     aliases: /mr\.?[\s-]?video|long videos?/i,
-    notes: `Distributed question answering over long videos, using MapReduce on a 2-node CPU cluster.
-- Compared a baseline with an improved version: total time fell from 761 s to 577 s, about 24% faster, and accuracy on a small benchmark rose from 66.7% to 73.3%.
-- The biggest bottleneck was retrying invalid JSON from the vision model, fixed by enforcing JSON at the engine level.
-- Clips that are too dense are split into 5-second pieces and retried automatically.
-- Filtering low-motion segments and removing duplicate captions cut vision model calls by about 49%.
-- Stack: Python, LLaVA on Ollama, faster-whisper, asyncio.
+    notes: `A big data project for understanding long videos, built with MapReduce on a two-node cluster. It follows the MR. Video paper's idea of MapReduce for long video understanding.
+- Map: the video is cut into 10-second clips, shared between the nodes, and an 11B vision model (Llama 3.2 Vision on Ollama) describes each clip. faster-whisper transcribes speech.
+- Reduce: descriptions are merged so characters keep the same name through the whole video.
+- For each question, a second pass finds the relevant scenes and a third re-examines them closely before answering.
+- My improved version took 577 s against 761 s for my baseline on the same video, about 24% less, and scored 73.3% against 66.7% on a small 15-question test.
+- The biggest bottleneck was the vision model returning invalid JSON and retrying, fixed by enforcing JSON at the engine level. Clips that are too dense are split into 5-second pieces and retried.
+- Low-motion filtering and removing repeated captions avoid needless vision model calls.
+- Stack: Python, Llama 3.2 Vision, Llama 3, Ollama, OpenCV, faster-whisper, asyncio, SSH-based cluster manager.
 - Code: https://github.com/Lokesh-916/MR-Video`,
   },
   {
@@ -128,8 +130,8 @@ const PROJECTS: ProjectNotes[] = [
 - Code: https://github.com/jahnaviyakkala/case-diary`,
   },
   {
-    name: 'Placement Feed',
-    aliases: /placement|job[\s-]search|telegram/i,
+    name: 'First Light',
+    aliases: /first\s?light|placement|job[\s-]search|telegram/i,
     notes: `A Telegram bot that sends my batch one message every morning with tech jobs, paid internships, hackathons and events.
 - Reads the career pages of 95 companies plus several platforms, and narrows roughly 14,000 postings to about 300 that are in India, technical and open to freshers.
 - When the lab GPU is free, a local LLM reads each posting and notes eligibility, pay and deadline.

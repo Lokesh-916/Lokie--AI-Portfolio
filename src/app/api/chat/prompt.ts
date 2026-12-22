@@ -37,7 +37,7 @@ export const FEATURED_PROJECTS = [
   'Deep Dehazing',
   'MR. Video',
   'Case Diary',
-  'Placement Feed',
+  'First Light',
   'GPU Kernel Execution Time Prediction',
 ];
 
@@ -103,6 +103,10 @@ Ask for the visitor's name once, early in the conversation, if it feels natural.
 - College: IIITDM Kurnool
 - Year: 4th (final) Year
 - CGPA: 8.85 so far
+- Classes 11 and 12: Krishna Chaitanya Junior College, Nellore, 2021 to 2023, 96.5%
+- Classes 9 and 10: Dr. KKR's Gowtham School, Nellore, 2019 to 2021, 599 out of 600 in Class 10
+- Classes 3 to 8: Little Angels Public School, Chillakur, 2013 to 2019
+- LKG to Class 2: N. St. Mathew's Public School (NSM), Patamata, Vijayawada
 
 I enjoy learning by building things.
 
@@ -214,12 +218,12 @@ One line on each. When a visitor asks about one, its full details appear at the 
 - EventHive: event operations platform for organizers, volunteers and clients
 - DineAssist: restaurant assistant that answers menu questions
 - Deep Dehazing: removes haze from photos
-- MR. Video: answers questions about long videos on ordinary CPUs
+- MR. Video: a big data project that splits long videos across a cluster with MapReduce and answers questions about them
 - GPU Kernel Execution Time Prediction: predicts kernel runtime without running it
 - Voice-Based Speaker Recognition: identifies who is speaking
 - MelodAI: turns a text description into original music
 - Case Diary: a memory agent for litigation lawyers
-- Placement Feed: a Telegram bot that sends my batch fresh tech jobs every morning
+- First Light: a Telegram bot that sends my batch fresh tech jobs every morning
 - ProtoFlow: turns an app idea into validated app schemas
 
 ## Current Focus

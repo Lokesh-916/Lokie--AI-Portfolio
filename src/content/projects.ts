@@ -17,6 +17,21 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
+    slug: 'mr-video', name: 'MR. Video', kind: 'Big data',
+    line: 'Splits a long video across a cluster, then answers questions about it',
+    problem: 'A vision model cannot watch a long video in one go. It loses track of who did what, and when. MR. Video treats the video as a big data problem: map every clip in parallel, reduce the results into one story, then reason over that.',
+    how: [
+      'Map: the video is cut into ten-second clips and shared between the nodes, where an 11B vision model describes each one. Speech is transcribed alongside.',
+      'Reduce: the descriptions are merged so the same person keeps the same name from the first minute to the last.',
+      'For each question, a second MapReduce pass finds the scenes that matter, and a third looks at them again closely before answering.',
+      'My second version removes the slowest part. The vision model kept returning broken JSON and retrying, so I made the engine enforce the format.',
+      'A clip that is too dense for the model is split into five-second pieces and tried again, without stopping the run.',
+    ],
+    facts: [{ value: '24%', label: 'less time than my baseline, on the same video' }, { value: '3', label: 'MapReduce passes per question' }, { value: '73.3%', label: 'on a 15-question test, up from 66.7%' }],
+    stack: ['Python', 'MapReduce', 'Llama 3.2 Vision', 'Ollama', 'OpenCV', 'faster-whisper', 'Linux'],
+    code: 'https://github.com/Lokesh-916/MR-Video',
+  },
+  {
     slug: 'case-diary', name: 'Case Diary', kind: 'Agents', team: true,
     line: 'A memory agent that prepares lawyers for their next hearing',
     problem: 'A litigation lawyer in India often carries 80 to 200 live matters. Before each hearing they have to rebuild the whole story from old notes.',
@@ -32,30 +47,30 @@ export const PROJECTS: Project[] = [
     extra: { src: '/work/case-diary-brief.webp', width: 1031, height: 1400, alt: 'A hearing brief with a citation beside each line' },
   },
   {
-    slug: 'placement-feed', name: 'Placement Feed', kind: 'Agents',
-    line: 'One Telegram message each morning with the jobs worth applying to',
-    problem: 'Openings for final-year students are scattered across company career pages, and most of what a search returns is the wrong country, the wrong level or not technical.',
+    slug: 'unlearning', name: 'Model Unlearning', kind: 'Machine learning', team: true,
+    line: 'Does a language model forget, or does it only stay quiet?',
+    problem: 'My final-year project, with two teammates. Some methods claim to remove hazardous knowledge from a model. We wanted to know whether it is really gone.',
     how: [
-      'A bot reads company career pages and several job platforms, then removes everything that is not in India, technical and open to freshers.',
-      'When the lab GPU is free, a local LLM reads each posting and notes eligibility, pay and deadline.',
-      'My batch gets the result as one message covering jobs, paid internships, hackathons and events.',
+      'We started from Dynamic SAE Guardrails, published by Muhamed and co-authors, which watches interpretable features inside Gemma-2-2B.',
+      "We reproduced the paper's main results on the WMDP benchmark.",
+      'The project is ongoing, so its newer findings will appear here once they are public.',
     ],
-    facts: [{ value: '95', label: 'career pages read' }, { value: '~14,000', label: 'postings found' }, { value: '~300', label: 'left after filtering' }],
-    stack: ['Python', 'Telegram', 'Local LLM'],
-    code: 'https://github.com/Lokesh-916/Job-Search-Agent',
+    stack: ['PyTorch', 'TransformerLens', 'SAE Lens', 'Gemma'],
+    code: 'https://github.com/Lokesh-916/Model-Unlearning-Using-SAEs',
+    image: { src: '/work/unlearning.webp', width: 1362, height: 666, alt: 'Diagram of the guardrail pipeline around Gemma-2-2B' },
   },
   {
-    slug: 'mr-video', name: 'MR. Video', kind: 'Systems',
-    line: 'Answers questions about long videos on ordinary CPUs',
-    problem: 'Asking a question about a long video usually needs a large GPU. This does it by splitting the video across a two-node CPU cluster with MapReduce.',
+    slug: 'protoflow', name: 'ProtoFlow', kind: 'Agents',
+    line: 'Turns an app idea into schemas that agree with each other',
+    problem: 'Ask a model for a whole app and the screens, API and database rarely match. ProtoFlow treats the job like a compiler does.',
     how: [
-      'The slowest part turned out to be retrying invalid JSON from the vision model. Enforcing JSON inside the engine removed it.',
-      'Clips that are too dense are split into five-second pieces and retried automatically.',
-      'Skipping low-motion segments and repeated captions cut vision model calls by about 49%.',
+      'Seven stages each do one job and hand over a typed output, so a failure in one does not corrupt the rest.',
+      'A validator checks the layers against each other, and only the broken part is repaired.',
+      'It asks at least one clarifying question instead of guessing features.',
     ],
-    facts: [{ value: '73.3%', label: 'on a small benchmark, up from 66.7%' }, { value: '761 s', label: 'before' }, { value: '577 s', label: 'after, for the same videos' }],
-    stack: ['Python', 'LLaVA', 'Ollama', 'faster-whisper', 'asyncio'],
-    code: 'https://github.com/Lokesh-916/MR-Video',
+    facts: [{ value: '7', label: 'compiler-style stages' }],
+    stack: ['LLM pipelines', 'Typed schemas'],
+    code: 'https://github.com/Lokesh-916/ProtoFlow',
   },
   {
     slug: 'sevasetu', name: 'SevaSetu', kind: 'Full stack', team: true,
@@ -86,58 +101,6 @@ export const PROJECTS: Project[] = [
     image: { src: '/work/croporia.webp', width: 1400, height: 708, alt: 'Croporia home page' },
   },
   {
-    slug: 'unlearning', name: 'Model Unlearning', kind: 'Machine learning', team: true,
-    line: 'Does a language model forget, or does it only stay quiet?',
-    problem: 'My final-year project, with two teammates. Some methods claim to remove hazardous knowledge from a model. We wanted to know whether it is really gone.',
-    how: [
-      'We started from Dynamic SAE Guardrails, published by Muhamed and co-authors, which watches interpretable features inside Gemma-2-2B.',
-      "We reproduced the paper's main results on the WMDP benchmark.",
-      'The project is ongoing, so its newer findings will appear here once they are public.',
-    ],
-    stack: ['PyTorch', 'TransformerLens', 'SAE Lens', 'Gemma'],
-    code: 'https://github.com/Lokesh-916/Model-Unlearning-Using-SAEs',
-    image: { src: '/work/unlearning.webp', width: 1362, height: 666, alt: 'Diagram of the guardrail pipeline around Gemma-2-2B' },
-  },
-  {
-    slug: 'protoflow', name: 'ProtoFlow', kind: 'Agents',
-    line: 'Turns an app idea into schemas that agree with each other',
-    problem: 'Ask a model for a whole app and the screens, API and database rarely match. ProtoFlow treats the job like a compiler does.',
-    how: [
-      'Seven stages each do one job and hand over a typed output, so a failure in one does not corrupt the rest.',
-      'A validator checks the layers against each other, and only the broken part is repaired.',
-      'It asks at least one clarifying question instead of guessing features.',
-    ],
-    facts: [{ value: '7', label: 'compiler-style stages' }],
-    stack: ['LLM pipelines', 'Typed schemas'],
-    code: 'https://github.com/Lokesh-916/ProtoFlow',
-  },
-  {
-    slug: 'adaptiq', name: 'AdaptIQ', kind: 'Full stack', team: true,
-    line: 'Learning paths that adjust to how you are doing',
-    problem: 'Most learning paths treat every student the same. AdaptIQ changes topic and difficulty as you go.',
-    how: [
-      'Onboarding builds a profile, and quizzes adapt to performance.',
-      'A mentor chat keeps context over long conversations with rolling summaries inside a 1,500-token window.',
-      'Career roadmaps and skill trees are drawn as diagrams.',
-    ],
-    stack: ['React', 'Express', 'MongoDB', 'Groq', 'Mermaid'],
-    code: 'https://github.com/karthikpappala/AdaptIQ',
-    image: { src: '/work/adaptiq.webp', width: 600, height: 400, alt: 'AdaptIQ logo' },
-  },
-  {
-    slug: 'ableeat', name: 'AbleEat', kind: 'Full stack',
-    line: 'Scans food and flags what is not safe for you',
-    problem: 'Checking an ingredient label against an allergy or a diet is slow, and fresh produce has no label at all.',
-    how: [
-      'For packed food, OCR reads the ingredient label.',
-      'For fresh produce, a pretrained image classifier recognises 36 kinds of fruit and vegetables.',
-      'An LLM checks the result against your allergies and goals, and you can ask follow-up questions.',
-    ],
-    facts: [{ value: '36', label: 'kinds of produce recognised' }],
-    stack: ['React', 'Flask', 'Google Vision', 'Hugging Face', 'Groq'],
-    code: 'https://github.com/Lokesh-916/AbleEat',
-  },
-  {
     slug: 'deep-dehazing', name: 'Deep Dehazing', kind: 'Machine learning', team: true,
     line: 'Clears haze from photos without inventing detail',
     problem: 'Winter smog in North India makes roads hard to see. Built in a datathon to recover a clear image from a hazy one.',
@@ -165,6 +128,32 @@ export const PROJECTS: Project[] = [
     image: { src: '/work/sgemm.webp', width: 1400, height: 713, alt: 'Kernel time predictor with dials for each parameter' },
   },
   {
+    slug: 'ableeat', name: 'AbleEat', kind: 'Full stack',
+    line: 'Scans food and flags what is not safe for you',
+    problem: 'Checking an ingredient label against an allergy or a diet is slow, and fresh produce has no label at all.',
+    how: [
+      'For packed food, OCR reads the ingredient label.',
+      'For fresh produce, a pretrained image classifier recognises 36 kinds of fruit and vegetables.',
+      'An LLM checks the result against your allergies and goals, and you can ask follow-up questions.',
+    ],
+    facts: [{ value: '36', label: 'kinds of produce recognised' }],
+    stack: ['React', 'Flask', 'Google Vision', 'Hugging Face', 'Groq'],
+    code: 'https://github.com/Lokesh-916/AbleEat',
+  },
+  {
+    slug: 'adaptiq', name: 'AdaptIQ', kind: 'Full stack', team: true,
+    line: 'Learning paths that adjust to how you are doing',
+    problem: 'Most learning paths treat every student the same. AdaptIQ changes topic and difficulty as you go.',
+    how: [
+      'Onboarding builds a profile, and quizzes adapt to performance.',
+      'A mentor chat keeps context over long conversations with rolling summaries inside a 1,500-token window.',
+      'Career roadmaps and skill trees are drawn as diagrams.',
+    ],
+    stack: ['React', 'Express', 'MongoDB', 'Groq', 'Mermaid'],
+    code: 'https://github.com/karthikpappala/AdaptIQ',
+    image: { src: '/work/adaptiq.webp', width: 600, height: 400, alt: 'AdaptIQ logo' },
+  },
+  {
     slug: 'eventhive', name: 'EventHive', kind: 'Full stack', team: true,
     line: 'Runs an event for organizers, volunteers and clients',
     problem: 'Event teams juggle offers, volunteers and expenses in separate chats and sheets.',
@@ -176,17 +165,6 @@ export const PROJECTS: Project[] = [
     stack: ['Node.js', 'Express', 'MongoDB', 'JWT'],
     code: 'https://github.com/Lokesh-916/EventHive', live: 'https://eventhive-8yfl.onrender.com', liveNote: 'Free hosting, so the first load takes about 20 seconds',
     image: { src: '/work/eventhive.webp', width: 1400, height: 715, alt: 'EventHive home page' },
-  },
-  {
-    slug: 'dineassist', name: 'DineAssist', kind: 'Agents',
-    line: 'A restaurant assistant that knows the menu',
-    problem: 'Built during the OpenAI Hackathon to answer the questions a diner would ask a waiter.',
-    how: [
-      'Answers from the menu using retrieval, and suggests dishes by craving, diet and price.',
-      'An agent decides when the menu is not enough and searches the web instead.',
-    ],
-    stack: ['LangChain', 'FAISS', 'Groq', 'Flask'],
-    code: 'https://github.com/Lokesh-916/DineAssist',
   },
   {
     slug: 'melodai', name: 'MelodAI', kind: 'Machine learning',
@@ -201,6 +179,17 @@ export const PROJECTS: Project[] = [
     code: 'https://github.com/Lokesh-916/MelodAI',
   },
   {
+    slug: 'dineassist', name: 'DineAssist', kind: 'Agents',
+    line: 'A restaurant assistant that knows the menu',
+    problem: 'Built during the OpenAI Hackathon to answer the questions a diner would ask a waiter.',
+    how: [
+      'Answers from the menu using retrieval, and suggests dishes by craving, diet and price.',
+      'An agent decides when the menu is not enough and searches the web instead.',
+    ],
+    stack: ['LangChain', 'FAISS', 'Groq', 'Flask'],
+    code: 'https://github.com/Lokesh-916/DineAssist',
+  },
+  {
     slug: 'speaker-recognition', name: 'Speaker Recognition', kind: 'Machine learning',
     line: 'Tells who is speaking from one second of audio',
     problem: 'My capstone at Samsung Innovation Campus.',
@@ -212,8 +201,21 @@ export const PROJECTS: Project[] = [
     code: 'https://github.com/Lokesh-916/SIC-AI-Project',
     image: { src: '/work/speaker.webp', width: 800, height: 531, alt: 'Waveform, spectrogram and MFCC plots of a voice sample' },
   },
+  {
+    slug: 'first-light', name: 'First Light', kind: 'Agents',
+    line: 'One Telegram message each morning with the jobs worth applying to',
+    problem: 'Openings for final-year students are scattered across company career pages, and most of what a search returns is the wrong country, the wrong level or not technical.',
+    how: [
+      'A bot reads company career pages and several job platforms, then removes everything that is not in India, technical and open to freshers.',
+      'When the lab GPU is free, a local LLM reads each posting and notes eligibility, pay and deadline.',
+      'My batch gets the result as one message covering jobs, paid internships, hackathons and events.',
+    ],
+    facts: [{ value: '95', label: 'career pages read' }, { value: '~14,000', label: 'postings found' }, { value: '~300', label: 'left after filtering' }],
+    stack: ['Python', 'Telegram', 'Local LLM'],
+    code: 'https://github.com/Lokesh-916/Job-Search-Agent',
+  },
 ];
 
-export const FEATURED = ['case-diary', 'placement-feed', 'mr-video', 'sevasetu', 'croporia'].map(
+export const FEATURED = ['mr-video', 'case-diary', 'unlearning', 'protoflow', 'sevasetu', 'croporia'].map(
   (slug) => PROJECTS.find((p) => p.slug === slug)!
 );
