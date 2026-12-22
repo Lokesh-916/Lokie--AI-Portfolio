@@ -175,7 +175,7 @@ Tools:
 
 ## Experience
 
-### AI Developer Intern, Forage AI India Pvt. Ltd. (Remote, June 2026 - Dec 2026, ongoing)
+### AI Developer Intern, Forage AI India Pvt. Ltd. (Remote, June 2026 - June 2027, ongoing)
 
 Forage AI is a New York-based data extraction and automation company. I work on AI-driven extraction workflows for private equity portfolio data. I improve the accuracy and reliability of extraction agents that run on web crawler outputs by analyzing failure patterns, restructuring agent workflows, benchmarking state-of-the-art LLMs for production use, and adding validation and post-processing to reduce hallucinations, duplicates, misclassifications, and missing entities.
 
