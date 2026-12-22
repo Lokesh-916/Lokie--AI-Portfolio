@@ -18,7 +18,7 @@ export default function About() {
             <p>If I had not chosen technology, I would probably have become a chartered accountant.</p>
             <p><Link className="link" href="/experience">Experience</Link>{' '}<Link className="link" href="/education" style={{ marginLeft: 20 }}>Education</Link></p>
           </div>
-          <img src="/art/trio-tall.webp" width={938} height={1264} alt="Ink sketch of Lokesh standing with his Himalayan 450 and a German Shepherd" />
+          <div className="disc"><img src="/art/trio-tall.webp" width={938} height={1264} alt="Ink sketch of Lokesh standing with his Himalayan 450 and a German Shepherd" /></div>
         </div>
         <section className="block">
           <h2>What I work with</h2>
