@@ -1,6 +1,5 @@
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 
 // Everything inserted into the email comes from visitors, so escape it before it becomes HTML
 function escapeHtml(text: string): string {
@@ -30,6 +29,7 @@ export interface ConversationEmailData {
 export async function sendConversationEmail(data: ConversationEmailData) {
   try {
     const { messages, userInfo } = data;
+    const resend = new Resend(process.env.RESEND_API_KEY);
     
     // Format conversation for email
     const conversationHtml = formatConversationForEmail(messages);
@@ -56,7 +56,7 @@ export async function sendConversationEmail(data: ConversationEmailData) {
 function formatConversationForEmail(messages: ConversationMessage[]): string {
   return messages
     .filter((message) => message.content && (message.role === 'user' || message.role === 'assistant'))
-    .map((message, index) => {
+    .map((message) => {
       const isUser = message.role === 'user';
       const timestamp = message.timestamp || new Date().toISOString();
       const formattedTime = new Date(timestamp).toLocaleString();
@@ -76,7 +76,7 @@ function formatConversationForEmail(messages: ConversationMessage[]): string {
     .join('');
 }
 
-function generateEmailTemplate(conversationHtml: string, userInfo?: any): string {
+function generateEmailTemplate(conversationHtml: string, userInfo?: ConversationEmailData['userInfo']): string {
   return `
     <!DOCTYPE html>
     <html>

@@ -25,6 +25,7 @@ export async function sendConversationEmailIfNeeded(messages: ConversationMessag
 
     const response = await fetch('/api/email', {
       method: 'POST',
+      keepalive: true,
       headers: {
         'Content-Type': 'application/json',
       },
@@ -41,7 +42,6 @@ export async function sendConversationEmailIfNeeded(messages: ConversationMessag
       console.error('Failed to send conversation email. Status:', response.status, 'Error:', errorText);
       emailSending = false; // Reset on error so it can retry
     } else {
-      const result = await response.json();
 
       emailSent = true; // Mark as sent to prevent duplicates
       emailSending = false; // Reset sending flag
