@@ -2,15 +2,19 @@
 
 My portfolio: https://lokie-ai-portfolio.vercel.app
 
-![The home page, with an ink sketch of me riding a Himalayan 450](public/og.jpg)
+![The home page, with an ink sketch of me leaning on a Himalayan 450 beside a German Shepherd](public/og.jpg)
 
-The home page is one long ride. As you scroll, the bike moves past the projects I would show you first. The rest of the site covers all my work, where I have interned and studied, and a chat that answers questions about me.
+The home page takes a motorcycle wheel apart as you scroll, and uses each part to explain how I build AI systems. Then come the projects I would show you first. The rest of the site covers all my work, where I have interned and studied, and a chat that answers questions about me.
 
 ## How it is built
 
 - Next.js 15, React 19, TypeScript and plain CSS, hosted on Vercel
-- The ride is a small `requestAnimationFrame` loop in `src/components/Ride.tsx` that only moves layers with transforms. It stops when it is off screen
-- GSAP MorphSVG draws the first-visit loader, and is only downloaded when the loader plays
+- The wheel is modelled in code with Three.js (`src/components/home/wheel.ts`) and loads after the page. `Show.tsx` moves it with the scroll
+- The mountains, sun and eclipse are one small WebGL shader (`src/components/Ridges.tsx`)
+- Project pictures bend like water under the pointer (`src/components/Liquid.tsx`)
+- Light and dark mode are named after two Himalayan 450 colours, Kamet White and Hanle Black. The new one opens as a circle from the button
+- Slower devices get lower drawing quality automatically
+- Loader icons are from [Phosphor](https://phosphoricons.com) (MIT)
 - The chat uses `gpt-oss-120b` on Groq, with a backup model, a topic filter and a rate limit
 - Visitors who ask their device for less motion get a still version
 
