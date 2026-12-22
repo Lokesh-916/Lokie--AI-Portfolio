@@ -1,51 +1,30 @@
+# Lokesh Babu, AI Engineer
 
- 
-# Lokie — My Digital Twin AI
+My portfolio: https://lokie-ai-portfolio.vercel.app
 
-![Preview of Lokie AI Portfolio](assets/preview.png)
+![The home page, with an ink sketch of me riding a Himalayan 450](public/og.jpg)
 
-A chill yet sharp digital reflection of me — Lokesh, a 19-year-old AI & DS student at IIITDM Kurnool. This isn’t just a chatbot. It’s my personality, mindset, and hustle packed into one conversational layer. Ask it about me, my work, my quirks, or how I think — it’s me on the other side of the screen.
+The home page is one long ride. As you scroll, the bike moves past the projects I would show you first. The rest of the site covers all my work, where I have interned and studied, and a chat that answers questions about me.
 
-> “If it ain’t about me or what I do, try another tool, bro.” – Lokie
+## How it is built
 
----
+- Next.js 15, React 19, TypeScript and plain CSS, hosted on Vercel
+- The ride is a small `requestAnimationFrame` loop in `src/components/Ride.tsx` that only moves layers with transforms. It stops when it is off screen
+- GSAP MorphSVG draws the first-visit loader, and is only downloaded when the loader plays
+- The chat uses `gpt-oss-120b` on Groq, with a backup model, a topic filter and a rate limit
+- Visitors who ask their device for less motion get a still version
 
-## What’s This?
+## Run it
 
-Lokie is my AI-powered digital twin, trained on my real-world context:
-- My thoughts, interests, and projects
-- My learning style and tech stack
-- My goals, growth, and (yeah) even my struggles
+```bash
+pnpm install
+pnpm dev
+```
 
-This portfolio mixes tech with vibe — built to reflect how I think and work in real life. It’s not about being perfect. It’s about being real, curious, and clear-headed.
+The chat needs `GROQ_API_KEY` in `.env.local`. Emailing chat transcripts needs `RESEND_API_KEY` and `YOUR_EMAIL`; see [EMAIL_SETUP.md](EMAIL_SETUP.md).
 
----
+## Change the content
 
-## Tech Stack
-
-- Built using React + TypeScript
-- Integrated with an LLM backend (Groq API)
-- Deploy-ready with Vercel
-- Context injection using a custom system prompt
-
----
-
-## What Can You Ask Lokie?
-
-- Anything about me, my projects, skills, or goals
-- My takes on AI, tech, productivity, or fitness
-- Chill stuff like “Why TFI?” or “Why the Royal Enfield dream?”
-
-It won’t entertain random trivia or sci-fi — that’s outside Lokie’s world.
-
----
-
-## Reach Out
-
-- Email: [lokeshbabukolamala@gmail.com](mailto:lokeshbabukolamala@gmail.com)  
-- LinkedIn: [linkedin.com/in/lokeshbabu-kolamala](https://www.linkedin.com/in/lokeshbabu-kolamala)  
-- GitHub: [github.com/Lokesh-916](https://github.com/Lokesh-916)
-
-Looking for internships? Hit the "Open to Work" button on the homepage.
-
----
+- Projects: `src/content/projects.ts`
+- Experience, education and skills: `src/content/site.ts`
+- What the chat knows: `src/app/api/chat/prompt.ts` and `projects.ts` beside it
