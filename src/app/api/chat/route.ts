@@ -9,7 +9,10 @@ interface Message {
 
 export const maxDuration = 30;
 
-const CHAT_MODELS = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"];
+// Each model has its own free daily quota on Groq, so the fallback also covers a spent quota
+const CHAT_MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"];
+const CLASSIFIER_MODEL = "openai/gpt-oss-20b";
+const CLASSIFIER_TIMEOUT_MS = 4000;
 const EMPTY_REPLY = "Sorry, I blanked out for a second there. Could you ask that again?";
 
 const MAX_HISTORY = 12;
@@ -40,9 +43,10 @@ async function isInScope(groq: Groq, messages: Message[]) {
 
   try {
     const result = await groq.chat.completions.create({
-      model: "llama-3.1-8b-instant",
+      model: CLASSIFIER_MODEL,
       temperature: 0,
-      max_tokens: 3,
+      // Reasoning tokens count towards this, so a tight cap would leave no room for the verdict
+      max_completion_tokens: 400,
       messages: [
         { role: "system", content: CLASSIFIER_PROMPT },
         {
@@ -50,10 +54,11 @@ async function isInScope(groq: Groq, messages: Message[]) {
           content: `Recent conversation:\n${context || "(none)"}\n\nLatest visitor message:\n${latest.content}`,
         },
       ],
-    });
+    }, { timeout: CLASSIFIER_TIMEOUT_MS, maxRetries: 0 });
     const verdict = result.choices?.[0]?.message?.content?.trim().toUpperCase() || "";
     return !verdict.startsWith("OUT");
-  } catch {
+  } catch (error) {
+    console.error("Topic filter unavailable:", error);
     return true;
   }
 }
@@ -146,6 +151,7 @@ export async function POST(req: Request) {
               controller.enqueue(encoder.encode(text));
             }
           } catch (error) {
+            console.error(`Chat model ${model} failed:`, error);
             // Text has already reached the visitor, so a retry would duplicate it
             if (sent) {
               controller.error(error);
