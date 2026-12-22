@@ -1,90 +1,40 @@
-import { Analytics } from "@vercel/analytics/next"
-import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
-import { cn } from "@/lib/utils";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
-import "./globals.css";
+import { Analytics } from '@vercel/analytics/next';
+import type { Metadata, Viewport } from 'next';
+import { Overpass } from 'next/font/google';
+import { Loader } from '@/components/Loader';
+import { Nav } from '@/components/Nav';
+import { SITE_URL } from '@/content/site';
+import './globals.css';
 
-// Load Inter font for non-Apple devices
-const inter = Inter({ 
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
+const overpass = Overpass({ subsets: ['latin'], variable: '--font-overpass', display: 'swap' });
+
+const description =
+  'Lokesh Babu is an AI engineer who builds agents, retrieval systems and the full stack around them.';
 
 export const metadata: Metadata = {
-  title: "Lokesh's AI Portfolio",
-  description: "Interactive portfolio with an AI-powered chatbot that answers questions about me, my skills, and my experience",
-  keywords: [
-    "Lokesh", 
-    "Portfolio", 
-    "Developer", 
-    "AI", 
-    "Interactive", 
-    "Agents", 
-    "Machine Learning",
-    "Data Science",
-    "Deep Learning",
-  ],
-  authors: [
-    {
-      name: "Lokesh",
-      url: "https://www.linkedin.com/in/lokeshbabu-kolamala",
-    },
-  ],
-  creator: "Lokesh",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://www.linkedin.com/in/lokeshbabu-kolamala",
-    title: "Lokie -Lokesh's AI Portfolio",
-    description: "Interactive portfolio with an AI-powered chatbot that answers questions about me",
-    siteName: "Lokesh's AI Portfolio",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Lokesh's AI Portfolio",
-    description: "Interactive portfolio with an AI-powered chatbot that answers questions about me,my skills and experience",
-    creator: "@Lokesh",
-  },
-  icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
-    apple: "/favicon.svg",
-  },
+  metadataBase: new URL(SITE_URL),
+  title: { default: 'Lokesh Babu, AI Engineer', template: '%s | Lokesh Babu' },
+  description,
+  openGraph: { type: 'website', locale: 'en_US', siteName: 'Lokesh Babu', title: 'Lokesh Babu, AI Engineer', description, images: ['/og.jpg'] },
+  twitter: { card: 'summary_large_image', images: ['/og.jpg'] },
 };
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-};
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#fdf6e4' };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+// Runs before the first paint, so a returning tab never sees the loader flash.
+// sessionStorage lasts until the tab is closed, which is exactly how often it should play.
+const gate = `try{if(!sessionStorage.getItem('seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('loading');sessionStorage.setItem('seen','1')}catch(e){}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={overpass.variable} suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/favicon.svg" sizes="any" />
+        <script dangerouslySetInnerHTML={{ __html: gate }} />
       </head>
-      <body
-        className={cn(
-          "min-h-screen bg-background font-sans antialiased",
-          inter.variable,
-        )}
-      >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem={false}
-        >
-          <main className="flex min-h-screen flex-col">
-            {children}
-          </main>
-          <Toaster />
-        </ThemeProvider>
+      <body>
+        <Loader />
+        <Nav />
+        <main>{children}</main>
         <Analytics />
       </body>
     </html>
