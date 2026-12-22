@@ -15,6 +15,7 @@ const CHAT_MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"];
 const CLASSIFIER_MODEL = "openai/gpt-oss-20b";
 const CLASSIFIER_TIMEOUT_MS = 4000;
 const EMPTY_REPLY = "Sorry, I blanked out for a second there. Could you ask that again?";
+const UNAVAILABLE = "The chat is unavailable right now. Please try again in a bit.";
 
 const MAX_HISTORY = 12;
 const MAX_MESSAGE_CHARS = 1000;
@@ -104,10 +105,8 @@ export async function POST(req: Request) {
 
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
-      return new Response(
-        JSON.stringify({ error: "Missing Groq API key. Please configure GROQ_API_KEY in your .env.local file." }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
-      );
+      console.error("GROQ_API_KEY is not configured");
+      return jsonResponse({ error: UNAVAILABLE }, 500);
     }
 
     const groq = new Groq({ apiKey });
@@ -179,10 +178,7 @@ export async function POST(req: Request) {
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache" },
     });
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return new Response(
-      JSON.stringify({ error: errorMessage }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
-    );
+    console.error("Chat request failed:", error);
+    return jsonResponse({ error: UNAVAILABLE }, 500);
   }
 }
