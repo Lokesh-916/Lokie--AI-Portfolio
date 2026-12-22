@@ -1,3 +1,4 @@
+import { findProjectNotes } from "./projects";
 import Groq from "groq-sdk";
 import { SYSTEM_PROMPT, CLASSIFIER_PROMPT, OUT_OF_SCOPE_REPLY, FEATURED_PROJECTS } from "./prompt";
 import { REPLACE_MARKER } from "@/lib/chat-stream";
@@ -113,7 +114,7 @@ export async function POST(req: Request) {
     // Add system prompt to the beginning of messages
     const systemPrompt = {
       ...SYSTEM_PROMPT,
-      content: `${SYSTEM_PROMPT.content}\n## Featured projects for this reply\n\n${pickFeaturedProjects().join(", ")}\n`,
+      content: `${SYSTEM_PROMPT.content}\n## Featured projects for this reply\n\n${pickFeaturedProjects().join(", ")}\n${findProjectNotes(cleanMessages)}`,
     };
     const messagesWithSystem = [systemPrompt, ...cleanMessages];
 

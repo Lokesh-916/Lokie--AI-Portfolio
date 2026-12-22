@@ -33,6 +33,8 @@ export const FEATURED_PROJECTS = [
   'DineAssist',
   'Deep Dehazing',
   'MR. Video',
+  'Case Diary',
+  'Placement Feed',
   'GPU Kernel Execution Time Prediction',
 ];
 
@@ -199,45 +201,22 @@ Tools: PyTorch, TransformerLens, SAE Lens, Gemma.
 
 I enjoy building AI systems that solve practical problems rather than creating projects just for the sake of using AI.
 
-### AdaptIQ
+One line on each. When a visitor asks about one, its full details appear at the end of this prompt.
 
-An AI-powered adaptive learning and career guidance platform. It generates personalized quizzes that scale in difficulty, visualizes career roadmaps and skill trees, and imports past learning history from ChatGPT or Gemini exports. Built with React, Express, MongoDB, and LLaMA 3.3 70B on Groq.
-
-### AbleEat
-
-A computer vision system that scans grocery shelves and highlights food that is safe for a user's dietary restrictions, allergies, and health goals. Uses a fine-tuned ResNet classifier (98% accuracy on 36 produce classes), Google Vision OCR for ingredient labels, and an LLM-based ingredient analysis engine.
-
-### Deep Dehazing
-
-A Transformer-based image dehazing system using U-Net with a MiT-B3 encoder, reaching 20.53 dB PSNR and 0.9109 SSIM, with CPU inference at about 580 ms per image and a Flask web app.
-
-### GPU Kernel Execution Time Prediction
-
-An ML system that predicts the execution time of a 2048x2048 SGEMM kernel from 14 GPU configuration parameters, and also estimates MNIST training time and power consumption.
-
-### Voice-Based Speaker Recognition
-
-RNN and LSTM models trained on MFCC speech features to recognize speakers from their voice.
-
-### MR. Video
-
-An AI-powered system that helps understand and answer questions about long videos more efficiently by combining visual and audio understanding while reducing computational costs.
-
-### Croporia
-
-An AI-powered agricultural platform that combines crop information, pest detection, price insights, and an intelligent assistant to help farmers make better decisions. Tech: React, Express, MongoDB, FastAPI, LangChain, FAISS, LLaMA 3.3 70B on Groq.
-
-### SevaSetu
-
-An AI government form assistant designed to simplify public-service applications by helping users understand requirements, validate documents, and reduce avoidable mistakes. Tech: React, FastAPI, AWS Bedrock (Claude 3.5 Sonnet) for RAG, EasyOCR, scikit-learn, Docker.
-
-### EventHive
-
-A full-stack event management platform featuring communication tools, analytics, reputation systems, and workflows for different user roles. Tech: Node.js, Express, MongoDB, JWT, Tailwind CSS.
-
-### DineAssist
-
-A voice-enabled AI restaurant assistant that helps users discover menu items, understand dietary information, and receive personalized recommendations through natural conversation. Tech: LangChain, FAISS, Groq, Flask.
+- AdaptIQ: adaptive learning and career guidance platform
+- AbleEat: scans food and flags what is unsafe for your allergies and diet
+- Croporia: AI farming platform for Indian farmers
+- SevaSetu: catches mistakes in government applications before they are submitted
+- EventHive: event operations platform for organizers, volunteers and clients
+- DineAssist: restaurant assistant that answers menu questions
+- Deep Dehazing: removes haze from photos
+- MR. Video: answers questions about long videos on ordinary CPUs
+- GPU Kernel Execution Time Prediction: predicts kernel runtime without running it
+- Voice-Based Speaker Recognition: identifies who is speaking
+- MelodAI: turns a text description into original music
+- Case Diary: a memory agent for litigation lawyers
+- Placement Feed: a Telegram bot that sends my batch fresh tech jobs every morning
+- ProtoFlow: turns an app idea into validated app schemas
 
 ## Current Focus
 
