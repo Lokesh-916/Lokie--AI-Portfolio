@@ -4,13 +4,14 @@ My portfolio: https://lokie-ai-portfolio.vercel.app
 
 ![The home page, with an ink sketch of me leaning on a Himalayan 450 beside a German Shepherd](public/og.jpg)
 
-The home page takes a motorcycle wheel apart as you scroll, and uses each part to explain how I build AI systems. Then come the projects I would show you first. The rest of the site covers all my work, where I have interned and studied, and a chat that answers questions about me.
+The home page flies up a mountain valley as you scroll and explains how I build AI systems on the way. Then come the projects I would show you first, on a ring you can turn. The rest of the site covers all my work, where I have interned and studied, and a chat that answers questions about me.
 
 ## How it is built
 
 - Next.js 15, React 19, TypeScript and plain CSS, hosted on Vercel
-- The wheel is modelled in code with Three.js (`src/components/home/wheel.ts`) and loads after the page. `Show.tsx` moves it with the scroll
-- The mountains, sun and eclipse are one small WebGL shader (`src/components/Ridges.tsx`)
+- The peaks, pine forest, fog, sun and eclipse are one WebGL shader written by hand (`src/components/Landscape.tsx`). `Show.tsx` flies it with the scroll
+- The project ring (`Ring.tsx`), the dial on the Work page (`Dial.tsx`) and the tools in orbit (`Orbits.tsx`) are plain CSS 3D and a few lines of code, with no animation library
+- Technology logos are from [Simple Icons](https://simpleicons.org) (CC0)
 - Project pictures bend like water under the pointer (`src/components/Liquid.tsx`)
 - Light and dark mode are named after two Himalayan 450 colours, Kamet White and Hanle Black. The new one opens as a circle from the button
 - Slower devices get lower drawing quality automatically
