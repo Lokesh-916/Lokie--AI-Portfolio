@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { Footer } from '@/components/Footer';
+import { Liquid } from '@/components/Liquid';
 import { PROJECTS } from '@/content/projects';
 
 interface Props { params: Promise<{ slug: string }> }
@@ -35,14 +36,14 @@ export default async function ProjectPage({ params }: Props) {
           <div>
             <div className="acts">
               {p.live && <a className="btn" href={p.live} target="_blank" rel="noopener">Open it <ArrowUpRight size={18} aria-hidden="true" /></a>}
-              {p.code && <a className={`btn${p.live ? ' ghost' : ''}`} href={p.code} target="_blank" rel="noopener">Code <ArrowUpRight size={18} aria-hidden="true" /></a>}
+              {p.code && <a className={`btn${p.live ? ' soft' : ''}`} href={p.code} target="_blank" rel="noopener">Code <ArrowUpRight size={18} aria-hidden="true" /></a>}
             </div>
             {p.liveNote && <p className="muted" style={{ marginTop: 12, fontSize: 16 }}>{p.liveNote}</p>}
           </div>
         </div>
         {p.image && (
           <div className={`shot${p.image.width < 1000 ? ' small' : ''}`}>
-            <Image src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} sizes="(max-width: 800px) 92vw, 1320px" priority />
+            <Liquid src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} sizes="(max-width: 800px) 92vw, 1320px" priority />
           </div>
         )}
         <div className="case-body">
