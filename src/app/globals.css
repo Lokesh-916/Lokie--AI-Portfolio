@@ -370,6 +370,7 @@ html.loading .loader { position: fixed; inset: 0; z-index: 100; display: grid; p
 .world, .still { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100lvh; }
 .still { background: var(--bg) url('/world/still-light.webp') center / cover; }
 [data-theme='dark'] .still { background-image: url('/world/still-dark.webp'); }
+@media (orientation: portrait) { .still { background-image: url('/world/still-light-tall.webp'); } [data-theme='dark'] .still { background-image: url('/world/still-dark-tall.webp'); } }
 .world { opacity: 0; transition: opacity 500ms; } .world-on .world { opacity: 1; }
 .no-world .world { display: none; }
 
@@ -423,3 +424,4 @@ html.loading .loader { position: fixed; inset: 0; z-index: 100; display: grid; p
 .topics, .sugg button, .chat .say form, .cards a, .msg.assistant .text { border: 2.5px solid var(--pen); } .chat .say p { width: fit-content; margin-inline: auto; border-radius: 12px; background: var(--bg); }
 .msg.assistant .text { padding: 16px 22px; background: var(--card); border-radius: 12px 34px 26px 32px; }
 @media (min-width: 1000px) { .chat { padding-left: 45vw; padding-right: 2vw; } .chat .start h1 { font-size: clamp(2.5rem, 4.2vw, 4.25rem); } }
+.after button { border: 2px solid var(--pen); background: var(--card); }

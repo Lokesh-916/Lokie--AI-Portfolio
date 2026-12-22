@@ -1,3 +1,4 @@
+import Form from 'next/form';
 import Link from 'next/link';
 import { ArrowRight, ArrowUp } from 'lucide-react';
 import { Doodle } from '@/components/Doodle';
@@ -73,7 +74,7 @@ export default function Home() {
       <section className="chapter camp" data-stop={STOP.camp}>
         <div>
           <h2>Sit down, ask me something</h2>
-          <form action="/chat" className="askbar"><input name="query" aria-label="Your question" placeholder="Why did MR. Video get faster?" maxLength={300} autoComplete="off" required /><button aria-label="Ask"><ArrowUp size={22} aria-hidden="true" /></button></form>
+          <Form action="/chat" className="askbar"><input name="query" aria-label="Your question" placeholder="Why did MR. Video get faster?" maxLength={300} autoComplete="off" required /><button aria-label="Ask"><ArrowUp size={22} aria-hidden="true" /></button></Form>
           <p>An AI version of me answers. It says so when it does not know.</p>
         </div>
       </section>

@@ -4,7 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { ride } from './ride';
 import { FINAL, ink, shadowOnly, U } from './ink';
 import { clamp, END, heading, mix, roadX, roadY, smooth, STOP } from './route';
-import { FIRE, growth, horizon, land, landmarks } from './things';
+import { breathe, FIRE, growth, horizon, land, landmarks } from './things';
 
 
 type V3 = [number, number, number];
@@ -46,7 +46,7 @@ export async function openWorld(canvas: HTMLCanvasElement, jobs: { name: string;
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/world/cast.glb'),
     ...['--font-display', '--font-tag'].map((f) => document.fonts.load(`700 60px ${getComputedStyle(document.documentElement).getPropertyValue(f)}`, 'Forage').catch(() => [])),
   ]);
-  const paint = ink({ both: true }), cast = new Map<string, THREE.Mesh>();
+  const paint = ink(), cast = new Map<string, THREE.Mesh>();
   gltf.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.material = paint; cast.set(m.name, m); } });
 
   // Bike, rider and dog. In the file they face +x.
@@ -59,9 +59,9 @@ export async function openWorld(canvas: HTMLCanvasElement, jobs: { name: string;
   const cloth = new THREE.PlaneGeometry(0.62, 0.09, 12, 1).translate(-0.31, 0, 0); { const n = cloth.attributes.position.count, c = new Float32Array(n * 4); const t = new THREE.Color('#ff5a1c'); for (let i = 0; i < n; i++) c.set([t.r, t.g, t.b, 1], i * 4); cloth.setAttribute('color', new THREE.BufferAttribute(c, 4)); }
   const scarf = new THREE.Mesh(cloth, paint); scarf.position.set(-0.12, 1.53, 0); crew.add(scarf); const rest = cloth.attributes.position.array.slice();
 
-  land(scene);
-  growth(scene, phone);
-  const peaks = horizon(); scene.add(peaks);
+  await land(scene);
+  growth(scene, phone); await breathe();
+  const peaks = horizon(); scene.add(peaks); await breathe();
   const moving = landmarks(scene, cast, jobs);
   scene.traverse((o) => { if (!(o as THREE.InstancedMesh).isInstancedMesh && o !== bike) o.updateMatrixWorld(); });
 
@@ -99,7 +99,7 @@ export async function openWorld(canvas: HTMLCanvasElement, jobs: { name: string;
     night = ride.still || ride.snap ? ride.night : mix(night, ride.night, 1 - Math.exp(-dt * 3)); ride.snap = false; const late = Math.max(night, Number(at > 1239)); U.uNight.value = late;
     const s = Math.min(at, 1262), hd = heading(s), curve = (heading(s + 3) - heading(s - 3)) / 6, fast = clamp(Math.abs(ride.speed) / 26);
     tiltNow = mix(tiltNow, clamp(curve * 26, -0.42, 0.42) * fast, 0.08); const buzz = ride.still ? 0 : Math.sin(time * 38) * 0.0022, bump = fast * (Math.sin(time * 13) * 0.012 + Math.sin(time * 7.3) * 0.016);
-    bike.position.set(roadX(s) + Math.cos(hd) * 0.4, roadY(s) + 0.05 + buzz + bump, -s + Math.sin(hd) * 0.4); bike.rotation.y = Math.PI / 2 - hd; tilt.rotation.x = tiltNow; tilt.rotation.z = Math.atan((roadY(s + 0.8) - roadY(s - 0.8)) / 1.6) + bump * 0.4;
+    bike.position.set(roadX(s) + Math.cos(hd) * 0.4, roadY(s) + 0.05 + buzz + bump, -s + Math.sin(hd) * 0.4); bike.rotation.y = Math.PI / 2 - hd + 0.42 * (1 - smooth(0, 16, at)); tilt.rotation.x = tiltNow; tilt.rotation.z = Math.atan((roadY(s + 0.8) - roadY(s - 0.8)) / 1.6) + bump * 0.4;
     wheelF.rotation.z = -s / 0.365; wheelR.rotation.z = -s / 0.335; front.rotation.y = -clamp(curve * 12, -0.3, 0.3);
     dog.rotation.x = Math.sin(time * 1.1) * 0.02; ears.rotation.z = fast * (0.25 + Math.sin(time * 21) * 0.13) + Math.sin(time * 2.3) * 0.03; bike.visible = at < 1240;
     { const p = cloth.attributes.position; for (let i = 0; i < p.count; i++) { const x = -rest[i * 3], drop = (1 - fast) * x * 0.75; p.setXYZ(i, -x * (0.45 + fast * 0.55), rest[i * 3 + 1] - drop + Math.sin(time * (5 + fast * 14) + x * 11) * x * 0.16, Math.cos(time * (4 + fast * 9) + x * 8) * x * 0.2); } p.needsUpdate = true; cloth.computeVertexNormals(); }
@@ -131,7 +131,11 @@ export async function openWorld(canvas: HTMLCanvasElement, jobs: { name: string;
   };
   const kick = () => { cancelAnimationFrame(frame); if (!document.hidden) { before = performance.now(); frame = requestAnimationFrame(draw); } };
   const resize = () => { size(); if (ride.still) kick(); };
-  size(); await gl.compileAsync(scene, cam).catch(() => {}); if (dead) return () => {}; kick();
+  size();
+  // Compiled ahead of the first frame, for the exact targets they will draw to, so nothing stalls later
+  gl.setRenderTarget(null); const sky = gl.compileAsync(stage, flat); gl.setRenderTarget(target); const world = gl.compileAsync(scene, cam); scene.overrideMaterial = null;
+  await Promise.all([sky, world]).catch(() => {});
+  scene.traverse((o) => { const map = ((o as THREE.Mesh).material as THREE.ShaderMaterial)?.uniforms?.uMap?.value; if (map) gl.initTexture(map); }); await breathe(); if (dead) return () => {}; kick();
   addEventListener('resize', resize); document.addEventListener('visibilitychange', kick); addEventListener('world:draw', kick);
   if (process.env.NODE_ENV !== 'production') Object.assign(window, { world: { gl, scene, cam, ride, info: gl.info } });
   return () => { dead = true; cancelAnimationFrame(frame); removeEventListener('resize', resize); document.removeEventListener('visibilitychange', kick); removeEventListener('world:draw', kick); gl.dispose(); };

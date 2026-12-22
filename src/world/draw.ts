@@ -54,7 +54,7 @@ const spray = (c: Ctx, colour: string, x: number, y: number, r: number, n: numbe
 export const mural = () => sheet(4096, 256, (c, w, h) => {
   const word = (text: string, x: number, size: number, fill: string, edge: string, tilt = -0.03) => {
     c.save(); c.translate(x, h * 0.56); c.rotate(tilt); c.font = `400 ${size}px ${TAG()}`; c.textBaseline = 'middle';
-    spray(c, fill, c.measureText(text).width / 2, 0, size * 1.1, 420);
+    spray(c, fill, c.measureText(text).width / 2, 0, size * 1.1, 160);
     c.lineWidth = size * 0.17; c.strokeStyle = edge; c.strokeText(text, 0, 0); c.lineWidth = size * 0.05; c.strokeStyle = '#fbf3e4'; c.strokeText(text, 5, -5); c.fillStyle = fill; c.fillText(text, 0, 0); c.restore();
   };
   const mark = (k: keyof typeof DOODLES, x: number, y: number, s: number, colour: string, lw = 7) => { c.strokeStyle = colour; c.lineWidth = lw; path(c, DOODLES[k], x, y, s); };

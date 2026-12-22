@@ -28,7 +28,7 @@ export function Climb() {
 
   useEffect(() => {
     let id = 0, last = '';
-    const move = () => { id = requestAnimationFrame(move); const s = clamp(ride.at || ride.target, 0, END); dot.current!.setAttribute('transform', `translate(${x(s).toFixed(1)} ${y(s).toFixed(1)})`); fill.current!.setAttribute('width', x(s).toFixed(1)); const n = Object.entries(STOP).reduce((p, q) => (Math.abs(q[1] - s) < Math.abs(p[1] - s) ? q : p))[0]; bar.current!.parentElement!.classList.toggle('away', s > 1236); if (n !== last) { last = n; setName(NAMES[n]); } };
+    const move = () => { if (!dot.current) return; id = requestAnimationFrame(move); const s = clamp(ride.at || ride.target, 0, END); dot.current!.setAttribute('transform', `translate(${x(s).toFixed(1)} ${y(s).toFixed(1)})`); fill.current!.setAttribute('width', x(s).toFixed(1)); const n = Object.entries(STOP).reduce((p, q) => (Math.abs(q[1] - s) < Math.abs(p[1] - s) ? q : p))[0]; bar.current!.parentElement!.classList.toggle('away', s > 1236); if (n !== last) { last = n; setName(NAMES[n]); } };
     move();
     return () => { cancelAnimationFrame(id); stop.current?.(); };
   }, []);

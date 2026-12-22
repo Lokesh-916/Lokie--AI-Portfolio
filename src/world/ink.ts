@@ -48,8 +48,7 @@ float strokes(float h,vec2 q,float w){
 }
 float shade(vec3 p){
   vec4 c=uShadowMat*vec4(p,1.); vec3 q=c.xyz/c.w*.5+.5;
-  if(q.x<.01||q.x>.99||q.y<.01||q.y>.99||q.z>1.) return 1.;
-  float s=0.; for(int i=0;i<4;i++){ vec2 o=(vec2(i&1,i>>1)-.5)/1024.*1.4; s+=step(q.z-.0022,texture(uShadow,q.xy+o).r); } return s*.25;
+  float out1=max(max(step(q.x,.01),step(.99,q.x)),max(max(step(q.y,.01),step(.99,q.y)),step(1.,q.z))), s=0.; for(int i=0;i<4;i++){ vec2 o=(vec2(i&1,i>>1)-.5)/1024.*1.4; s+=step(q.z-.0022,textureLod(uShadow,q.xy+o,0.).r); } return max(s*.25,out1);
 }
 vec2 octo(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z); vec2 e=n.z>=0.?n.xy:(1.-abs(n.yx))*vec2(n.x>=0.?1.:-1.,n.y>=0.?1.:-1.); return e*.5+.5;}
 void main(){
@@ -91,7 +90,7 @@ blank.needsUpdate = true;
 interface Options { glow?: number; road?: boolean; flat?: boolean; flap?: number; map?: THREE.Texture; cut?: boolean; both?: boolean }
 export function ink(o: Options = {}) {
   return new THREE.ShaderMaterial({
-    glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, side: o.both ? THREE.DoubleSide : THREE.FrontSide,
+    glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, side: o.both === false ? THREE.FrontSide : THREE.DoubleSide,
     uniforms: { ...U, uGlow: { value: o.glow ?? 0 }, uRoad: { value: o.road ? 1 : 0 }, uFlat: { value: o.flat ? 1 : 0 }, uFlap: { value: o.flap ?? 0 }, uTex: { value: o.map ? (o.cut ? 2 : 1) : 0 }, uMap: { value: o.map ?? blank } },
   });
 }
@@ -140,12 +139,12 @@ void main(){
   vec2 px=1./uRes, boil=(vec2(noise(v*uRes*.018+floor(uTime*5.)*3.1),noise(v*uRes*.018+floor(uTime*5.)*5.7+20.))-.5)*px*2.6*uPen;
   vec2 u=v+boil; float w=uPen*(.62+.75*noise(v*uRes*.011));
   vec4 r4=uRay*vec4(v*2.-1.,1.,1.); vec3 ray=normalize(r4.xyz/r4.w-uEye);
-  vec4 g0=texture(tGeo,u); float z0=far(g0), zs=far(texture(tGeo,v)); vec3 n0=un(g0.xy);
+  vec4 g0=textureLod(tGeo,u,0.); float z0=far(g0), zs=far(textureLod(tGeo,v,0.)); vec3 n0=un(g0.xy);
   float ed=0.,en=0.,zmin=z0; 
-  for(int i=0;i<2;i++){ vec2 k=(i==0?vec2(1.,.35):vec2(-.35,1.))*px*w; vec4 a=texture(tGeo,u+k),b=texture(tGeo,u-k); float za=far(a),zb=far(b); zmin=min(zmin,min(za,zb));
+  for(int i=0;i<2;i++){ vec2 k=(i==0?vec2(1.,.35):vec2(-.35,1.))*px*w; vec4 a=textureLod(tGeo,u+k,0.),b=textureLod(tGeo,u-k,0.); float za=far(a),zb=far(b); zmin=min(zmin,min(za,zb));
     ed=max(ed,abs(1./(za+.1)+1./(zb+.1)-2./(z0+.1))*zmin); en=max(en,max(1.-dot(n0,un(a.xy)),1.-dot(n0,un(b.xy)))*step(max(za,zb),3000.)); }
   float line=max(smoothstep(.035,.10,ed),smoothstep(.22,.55,en)*(1.-smoothstep(70.,260.,zmin)));
-  float isSky=step(3300.,zs); vec3 S=sky(ray); vec3 c=mix(texture(tCol,v).rgb,S,isSky);
+  float isSky=step(3300.,zs); vec3 S=sky(ray); vec3 c=mix(textureLod(tCol,v,0.).rgb,S,isSky);
   float fog=1.-exp(-zmin*uFog); vec3 flatRay=normalize(vec3(ray.x,.035,ray.z)); vec3 fc=mix(vec3(.965,.835,.695),vec3(.10,.082,.075),uNight);
   float inkFade=1.-fog*.9;
   c=mix(c,mix(vec3(.125,.07,.045),vec3(.96,.74,.42),uNight),line*inkFade*mix(.92,.62,uNight));
