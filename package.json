@@ -46,5 +46,11 @@
     "prettier-plugin-tailwindcss": "^0.6.11",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss": "^8.5.23",
+      "mdast-util-to-hast": "^13.2.1"
+    }
   }
 }
