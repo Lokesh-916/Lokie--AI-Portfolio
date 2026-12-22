@@ -1,68 +1,18 @@
-'use client';
-
-import { useEffect, useRef } from 'react';
-
-const DUMBBELL = 'M70 100V70H90V50H120V88H280V50H310V70H330V130H310V150H280V112H120V150H90V130H70Z';
-const SHAPES = [
-  // Himalayan: wheels, tail, seat, tank, handlebar and engine
-  'M152 138A36 36 0 1 1 151.9 136L116 138L152 104L104 82L166 88L184 64L230 62L250 84L264 56L242 44L264 56L294 138M330 138A36 36 0 1 1 329.9 136M152 104L172 140L234 140L250 84',
-  // Mountains
-  'M36 152L104 84L130 108L192 36L238 96L268 68L364 152',
-  // German Shepherd
-  'M142 18L176 58Q200 50 224 58L258 18L268 92Q266 122 238 138L224 172Q200 188 176 172L162 138Q134 122 132 92Z',
+// Solid icons from Phosphor (MIT licence), phosphoricons.com
+const ICONS = [
+  'M200,64V192a16,16,0,0,1-16,16H168a16,16,0,0,1-16-16V136H104v56a16,16,0,0,1-16,16H72a16,16,0,0,1-16-16V64A16,16,0,0,1,72,48H88a16,16,0,0,1,16,16v56h48V64a16,16,0,0,1,16-16h16A16,16,0,0,1,200,64ZM36,72H32A16,16,0,0,0,16,88v32H8.27A8.18,8.18,0,0,0,0,127.47,8,8,0,0,0,8,136h8v32a16,16,0,0,0,16,16h4a4,4,0,0,0,4-4V76A4,4,0,0,0,36,72Zm220,55.47a8.18,8.18,0,0,0-8.25-7.47H240V88a16,16,0,0,0-16-16h-4a4,4,0,0,0-4,4V180a4,4,0,0,0,4,4h4a16,16,0,0,0,16-16V136h8A8,8,0,0,0,256,127.47Z',
+  'M216,120a41,41,0,0,0-6.6.55l-5.82-15.14A55.64,55.64,0,0,1,216,104a8,8,0,0,0,0-16H196.88L183.47,53.13A8,8,0,0,0,176,48H144a8,8,0,0,0,0,16h26.51l9.23,24H152c-18.5,0-33.5,4.31-43.37,12.46a16,16,0,0,1-16.76,2.07c-10.58-4.81-73.29-30.12-73.8-30.26a8,8,0,0,0-5,15.19S68.57,109.4,79.6,120.4A55.67,55.67,0,0,1,95.43,152H79.2a40,40,0,1,0,0,16h52.12a31.91,31.91,0,0,0,30.74-23.1,56,56,0,0,1,26.59-33.72l5.82,15.13A40,40,0,1,0,216,120ZM40,168H62.62a24,24,0,1,1,0-16H40a8,8,0,0,0,0,16Zm176,16a24,24,0,0,1-15.58-42.23l8.11,21.1a8,8,0,1,0,14.94-5.74L215.35,136l.65,0a24,24,0,0,1,0,48Z',
+  'M254.88,195.92l-54.56-92.08A15.87,15.87,0,0,0,186.55,96h0a15.85,15.85,0,0,0-13.76,7.84l-15.64,26.39a4,4,0,0,0,0,4.07l26.8,45.47a8.13,8.13,0,0,1-1.89,10.55,8,8,0,0,1-11.8-2.26L101.79,71.88a16,16,0,0,0-27.58,0L1.11,195.94a8,8,0,0,0,1,9.52A8.23,8.23,0,0,0,8.23,208H247.77a8.29,8.29,0,0,0,6.09-2.55A8,8,0,0,0,254.88,195.92ZM64.43,120,88,80l23.57,40ZM140,52a24,24,0,1,1,24,24A24,24,0,0,1,140,52Z',
+  'M239.71,125l-16.42-88a16,16,0,0,0-19.61-12.58l-.31.09L150.85,40h-45.7L52.63,24.56l-.31-.09A16,16,0,0,0,32.71,37.05L16.29,125a15.77,15.77,0,0,0,9.12,17.52A16.26,16.26,0,0,0,32.12,144,15.48,15.48,0,0,0,40,141.84V184a40,40,0,0,0,40,40h96a40,40,0,0,0,40-40V141.85a15.5,15.5,0,0,0,7.87,2.16,16.31,16.31,0,0,0,6.72-1.47A15.77,15.77,0,0,0,239.71,125ZM176,208H136V195.31l13.66-13.65a8,8,0,0,0-11.32-11.32L128,180.69l-10.34-10.35a8,8,0,0,0-11.32,11.32L120,195.31V208H80a24,24,0,0,1-24-24V123.11L107.93,56h40.14L200,123.11V184A24,24,0,0,1,176,208Zm-72-68a12,12,0,1,1-12-12A12,12,0,0,1,104,140Zm72,0a12,12,0,1,1-12-12A12,12,0,0,1,176,140Z',
 ];
-const ROAD = 'M-400 170L800 170';
-const GIVE_UP_MS = 5000;
 
+// The timing lives in CSS. An inline script in the layout ends it, so it works before React loads.
 export function Loader() {
-  const root = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const html = document.documentElement;
-    const el = root.current;
-    if (!el || !html.classList.contains('loading')) return;
-
-    const finish = () => html.classList.remove('loading');
-    const giveUp = setTimeout(finish, GIVE_UP_MS);
-    let cancelled = false;
-    let timeline: gsap.core.Timeline | undefined;
-
-    Promise.all([import('gsap'), import('gsap/MorphSVGPlugin')])
-      .then(([{ gsap }, { MorphSVGPlugin }]) => {
-        if (cancelled) return;
-        gsap.registerPlugin(MorphSVGPlugin);
-        const line = el.querySelector('path');
-        const face = el.querySelector('.face');
-        const morph = { duration: 0.28, ease: 'power3.inOut' };
-
-        gsap.set(line, { strokeDasharray: 'none', animation: 'none', delay: 0.2 });
-        timeline = gsap.timeline({ delay: 0.2, onComplete: finish });
-        SHAPES.forEach((shape) => timeline!.to(line, { morphSVG: shape, ...morph }, '+=0.07'));
-        timeline
-          .to(face, { opacity: 1, duration: 0.14 }, '-=0.1')
-          .to(face, { opacity: 0, duration: 0.1 }, '+=0.2')
-          .to(line, { morphSVG: ROAD, ...morph }, '<')
-          .to(el, { opacity: 0, duration: 0.22, ease: 'power1.out' }, '-=0.08');
-      })
-      .catch(finish);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(giveUp);
-      timeline?.kill();
-    };
-  }, []);
-
   return (
-    <div className="loader" ref={root} aria-hidden="true">
-      <svg viewBox="0 0 400 200">
-        <path className="first" pathLength={1} d={DUMBBELL} />
-        <g className="face">
-          <circle cx="172" cy="98" r="6" />
-          <circle cx="228" cy="98" r="6" />
-          <path d="M188 146h24l-12 14z" />
-        </g>
-      </svg>
+    <div className="loader" aria-hidden="true">
+      <div className="coin">
+        {ICONS.map((d) => <svg key={d} viewBox="0 0 256 256"><path d={d} /></svg>)}
+      </div>
     </div>
   );
 }
