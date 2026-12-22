@@ -1,11 +1,13 @@
 'use client';
-/* eslint-disable @next/next/no-img-element */
 
-import { ArrowRight, ArrowUp, Square } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUp, ArrowUpRight, Briefcase, Check, Copy, Layers, Mountain, RotateCcw, Sparkle, Square } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { Orb } from '@/components/Orb';
+import { PROJECTS } from '@/content/projects';
 import { REPLACE_MARKER } from '@/lib/chat-stream';
 import { sendConversationEmailIfNeeded } from '@/lib/chat-utils';
 
@@ -13,12 +15,20 @@ interface Message { role: 'user' | 'assistant'; content: string }
 
 const STORE = 'chat';
 const IDLE_EMAIL_MS = 2 * 60 * 1000;
-const SUGGESTIONS = [
-  'What do you do at Forage AI?',
-  'Which project are you most proud of?',
-  'How does Case Diary avoid making things up?',
-  'What kind of role are you looking for?',
+const TOPICS = [
+  { icon: Layers, name: 'Projects', ask: ['Which project are you most proud of?', 'How does MR. Video understand a long video?', 'How does Case Diary avoid making things up?', 'What does ProtoFlow do differently?'] },
+  { icon: Briefcase, name: 'Work', ask: ['What do you do at Forage AI?', 'What kind of role are you looking for?', 'What did you learn from your internships?', 'What are you best at?'] },
+  { icon: Sparkle, name: 'How you think', ask: ['How do you find out why an agent fails?', 'When would you not use an LLM?', 'How do you pick a model?', 'What are you learning now?'] },
+  { icon: Mountain, name: 'You', ask: ['Why mountains?', 'Which bike, and why?', 'What do you do away from the screen?', 'What would you do if not AI?'] },
 ];
+
+const mentioned = (text: string) => PROJECTS.filter((p) => text.toLowerCase().includes(p.name.toLowerCase())).slice(0, 3);
+
+function CopyButton({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  const copy = () => navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1600); }).catch(() => {});
+  return <button className="copy" onClick={copy} aria-label={done ? 'Copied' : 'Copy this reply'}>{done ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}</button>;
+}
 
 function restore(): Message[] {
   try { return JSON.parse(sessionStorage.getItem(STORE) || '[]'); } catch { return []; }
@@ -31,6 +41,7 @@ export function Chat() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [topic, setTopic] = useState(0);
   const latest = useRef<Message[]>([]);
   const request = useRef<AbortController | null>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -110,47 +121,71 @@ export function Chat() {
     return () => { clearTimeout(timer); window.removeEventListener('pagehide', email); };
   }, [messages]);
 
+  const clear = () => {
+    request.current?.abort();
+    update([]);
+    setError('');
+  };
+
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = box.current!;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [input]);
+
+  const asked = new Set(messages.filter((m) => m.role === 'user').map((m) => m.content));
+  const nextUp = TOPICS.flatMap((t) => t.ask).filter((q) => !asked.has(q)).slice(0, 3);
   const waiting = busy && messages.at(-1)?.role === 'user';
 
   return (
-    <div className="chat">
+    <div className={`chat${messages.length ? ' talking' : ''}`}>
       <div className="log" ref={log}>
-        <div className="inner" role="log" aria-live="polite">
-          {messages.length === 0 ? (
-            <div className="start">
-              <div>
-                <h1>Ask me anything</h1>
-                <p className="lead" style={{ marginTop: 16 }}>An AI version of me, built on my projects, work and interests.</p>
-              </div>
-              <img src="/art/dog-sit.webp" width={500} height={665} alt="Ink sketch of a German Shepherd" />
-              <div className="sugg">
-                {SUGGESTIONS.map((s) => (
-                  <button key={s} onClick={() => send(s)}>{s}<ArrowRight size={18} aria-hidden="true" /></button>
-                ))}
-              </div>
+        {messages.length === 0 ? (
+          <div className="start">
+            <Orb />
+            <h1>Ask me anything</h1>
+            <p className="lead">An AI version of me, built on my projects, work and interests.</p>
+            <div className="topics" role="tablist" aria-label="Topics">
+              {TOPICS.map((t, i) => <button key={t.name} role="tab" aria-selected={i === topic} onClick={() => setTopic(i)}><t.icon size={18} aria-hidden="true" />{t.name}</button>)}
             </div>
-          ) : (
-            messages.map((m, i) => (
-              <div key={i} className={`msg ${m.role}`}>
-                {m.role === 'user' ? m.content : <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>}
-              </div>
-            ))
-          )}
-          {waiting && <div className="dots" role="status" aria-label="Writing a reply"><i /><i /><i /></div>}
-          {error && <p className="msg error" role="alert">{error}</p>}
-        </div>
+            <div className="sugg" key={topic}>{TOPICS[topic].ask.map((q) => <button key={q} onClick={() => send(q)}>{q}<ArrowUpRight size={18} aria-hidden="true" /></button>)}</div>
+          </div>
+        ) : (
+          <div className="inner" role="log" aria-live="polite">
+            {messages.map((m, i) => {
+              if (m.role === 'user') return <div key={i} className="msg user">{m.content}</div>;
+              const writing = busy && i === messages.length - 1;
+              const links = writing ? [] : mentioned(`${messages[i - 1]?.content ?? ''} ${m.content}`);
+              return (
+                <div key={i} className="msg assistant">
+                  <Orb small busy={writing} />
+                  <div className="text">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                    {links.length > 0 && <div className="cards">{links.map((p) => <Link key={p.slug} href={`/work/${p.slug}`}><b>{p.name}</b><span>{p.line}</span><ArrowUpRight size={18} aria-hidden="true" /></Link>)}</div>}
+                    {!writing && <CopyButton text={m.content} />}
+                  </div>
+                </div>
+              );
+            })}
+            {waiting && <div className="msg assistant" role="status"><Orb small busy /><span className="shine">Thinking</span></div>}
+            {error && <p className="msg error" role="alert">{error}</p>}
+            {!busy && <div className="after">{nextUp.map((q) => <button key={q} onClick={() => send(q)}>{q}</button>)}</div>}
+          </div>
+        )}
       </div>
       <div className="say">
         <div className="inner">
           <form onSubmit={(e) => { e.preventDefault(); send(input); }}>
-            <input value={input} onChange={(e) => setInput(e.target.value)} aria-label="Your message" placeholder="Ask about my work" maxLength={1000} autoComplete="off" enterKeyHint="send" />
+            {messages.length > 0 && <button type="button" className="again" aria-label="Start over" title="Start over" onClick={clear}><RotateCcw size={18} aria-hidden="true" /></button>}
+            <textarea ref={box} rows={1} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(input); } }} aria-label="Your message" placeholder="Ask about my work" maxLength={1000} enterKeyHint="send" />
             {busy ? (
               <button type="button" aria-label="Stop" onClick={() => request.current?.abort()}><Square size={18} aria-hidden="true" /></button>
             ) : (
               <button aria-label="Send" disabled={!input.trim()}><ArrowUp size={20} aria-hidden="true" /></button>
             )}
           </form>
-          <p>I may be emailed a copy of this chat along with your IP address, so please leave out anything private.</p>
+          <p>I may be emailed this chat and your IP address, so leave out anything private.</p>
         </div>
       </div>
     </div>
