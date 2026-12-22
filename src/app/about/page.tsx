@@ -2,6 +2,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Footer } from '@/components/Footer';
+import { Orbits } from '@/components/Orbits';
+import { Tech } from '@/components/Tech';
 import { SKILLS } from '@/content/site';
 
 export const metadata: Metadata = { title: 'About', description: 'Who Lokesh Babu is, how he works and what he does away from the screen.' };
@@ -22,11 +24,10 @@ export default function About() {
         </div>
         <section className="block">
           <h2>What I work with</h2>
-          <dl className="skills">
-            {SKILLS.map((s) => (
-              <div key={s.name}><dt><h3>{s.name}</h3></dt><dd className="tags" style={{ fontSize: 18 }}>{s.items.map((i) => <span key={i}>{i}</span>)}</dd></div>
-            ))}
-          </dl>
+          <div className="kit">
+            <Orbits />
+            <dl className="skills">{SKILLS.map((x) => <div key={x.name}><dt><h3>{x.name}</h3></dt><dd><Tech items={x.items} /></dd></div>)}</dl>
+          </div>
         </section>
         <section className="block off">
           <img src="/art/dog-walk.webp" width={760} height={465} loading="lazy" alt="Ink sketch of a German Shepherd walking" />

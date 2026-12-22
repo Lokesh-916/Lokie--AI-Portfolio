@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { Footer } from '@/components/Footer';
-import { Liquid } from '@/components/Liquid';
+import { Tech } from '@/components/Tech';
+import { Visual } from '@/components/Visual';
 import { PROJECTS } from '@/content/projects';
 
 interface Props { params: Promise<{ slug: string }> }
@@ -27,44 +28,27 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <>
-      <article className="wrap page">
-        <div className="case-top">
-          <div>
-            <h1>{p.name}</h1>
-            <p className="lead">{p.line}</p>
+      <article className="product">
+        <header className="wrap opening">
+          <span className="eyebrow">{p.kind}{p.team ? ', built with a team' : ''}</span>
+          <h1>{p.name}</h1>
+          <p className="lead">{p.line}</p>
+          <div className="acts">
+            {p.live && <a className="btn" href={p.live} target="_blank" rel="noopener">Open it <ArrowUpRight size={18} aria-hidden="true" /></a>}
+            {p.code && <a className={`btn${p.live ? ' soft' : ''}`} href={p.code} target="_blank" rel="noopener">See the code <ArrowUpRight size={18} aria-hidden="true" /></a>}
           </div>
-          <div>
-            <div className="acts">
-              {p.live && <a className="btn" href={p.live} target="_blank" rel="noopener">Open it <ArrowUpRight size={18} aria-hidden="true" /></a>}
-              {p.code && <a className={`btn${p.live ? ' soft' : ''}`} href={p.code} target="_blank" rel="noopener">Code <ArrowUpRight size={18} aria-hidden="true" /></a>}
-            </div>
-            {p.liveNote && <p className="muted" style={{ marginTop: 12, fontSize: 16 }}>{p.liveNote}</p>}
-          </div>
-        </div>
-        {p.image && (
-          <div className={`shot${p.image.width < 1000 ? ' small' : ''}`}>
-            <Liquid src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} sizes="(max-width: 800px) 92vw, 1320px" priority />
-          </div>
-        )}
-        <div className="case-body">
-          <h2>The problem</h2>
-          <div style={{ display: 'grid', gap: 40, alignContent: 'start' }}>
-            <p className="lead" style={{ color: 'var(--ink)', maxWidth: '56ch' }}>{p.problem}</p>
-            {p.facts && <dl className="figures">{p.facts.map((f) => <div key={f.label}><b>{f.value}</b><span>{f.label}</span></div>)}</dl>}
-            <h3>How it works</h3>
-            <ol>{p.how.map((h) => <li key={h}><p>{h}</p></li>)}</ol>
-            <div>
-              <h3>Built with</h3>
-              <div className="tags" style={{ marginTop: 12 }}>{p.stack.map((s) => <span key={s}>{s}</span>)}</div>
-              {p.team && <p className="muted" style={{ marginTop: 20 }}>A team project.</p>}
-            </div>
-          </div>
-        </div>
-        {p.extra && <div className="shot small"><Image src={p.extra.src} alt={p.extra.alt} width={p.extra.width} height={p.extra.height} sizes="(max-width: 800px) 92vw, 800px" /></div>}
-        <div className="next">
-          <span className="muted">Next project</span>
-          <h2><Link href={`/work/${next.slug}`} className="link">{next.name}</Link></h2>
-        </div>
+          {p.liveNote && <p className="muted note">{p.liveNote}</p>}
+        </header>
+        <div className={`wrap stagebox${p.image && p.image.width >= 1000 ? ' wide' : ''}`}><Visual project={p} priority sizes="(max-width: 800px) 92vw, 1320px" /></div>
+        <p className="wrap claim">{p.problem}</p>
+        {p.facts && <dl className="wrap numbers">{p.facts.map((f) => <div key={f.label}><dd>{f.value}</dd><dt>{f.label}</dt></div>)}</dl>}
+        <section className="wrap">
+          <h2>How it works</h2>
+          <ol className="flow">{p.how.map((h, n) => <li key={h}><b aria-hidden="true">{n + 1}</b><p>{h}</p></li>)}</ol>
+        </section>
+        {p.extra && <div className="wrap stagebox paper"><Image src={p.extra.src} alt={p.extra.alt} width={p.extra.width} height={p.extra.height} sizes="(max-width: 800px) 92vw, 800px" /></div>}
+        <section className="wrap built"><h2>Built with</h2><Tech items={p.stack} /></section>
+        <Link href={`/work/${next.slug}`} className="upnext"><span>Next up</span><h2>{next.name}</h2><p>{next.line}</p></Link>
       </article>
       <Footer />
     </>
