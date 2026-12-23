@@ -90,7 +90,7 @@ const PROJECTS: ProjectNotes[] = [
 - My improved version took 577 s against 761 s for my baseline on the same video, about 24% less, and scored 73.3% against 66.7% on a small 15-question test.
 - The biggest bottleneck was the vision model returning invalid JSON and retrying, fixed by enforcing JSON at the engine level. Clips that are too dense are split into 5-second pieces and retried.
 - Low-motion filtering and removing repeated captions avoid needless vision model calls.
-- Stack: Python, Llama 3.2 Vision, Llama 3, Ollama, OpenCV, faster-whisper, asyncio, SSH-based cluster manager.
+- Stack: Python, Llama 3.2 Vision, Llama 3, Ollama, faster-whisper, asyncio, SSH-based cluster manager.
 - Code: https://github.com/Lokesh-916/MR-Video`,
   },
   {
