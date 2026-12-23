@@ -2,20 +2,25 @@
 
 My portfolio: https://lokie-ai-portfolio.vercel.app
 
-![My name standing on stilts above a mountain road, with a rider and a German Shepherd on a Himalayan 450](public/og.jpg)
+![Five versions of the portfolio side by side](public/og.jpg)
 
-The whole site happens on one hand-drawn mountain road. Scrolling rides a Himalayan 450 up it, with a German Shepherd on the back seat. Each project changes the terrain: film clips fly to two towers, seven gates stand over the road, a bridge crosses the gorge, and fog clears. The ride ends at a campfire, where a chat answers questions about me. Other pages open as sheets of paper over the same world.
+This branch holds five versions of the same portfolio. Each one is a different place with its own way of moving around.
+
+| Page | What it is | How you move |
+|---|---|---|
+| `/pass` | A cream Himalayan 450 on a mountain pass | Scrolling walks the camera around the bike |
+| `/gallery` | A concrete museum where each project is a sculpture | Scrolling walks down the hall |
+| `/board` | A circuit board with the projects etched on its chips | Scrolling flies low over it |
+| `/lake` | One jetty and one lake | Scrolling moves the time of day |
+| `/table` | Twenty-one objects on a stone table | Drag, throw or open them |
 
 ## How it is built
 
 - Next.js 15, React 19, TypeScript and plain CSS, hosted on Vercel
-- The world is three.js with shaders written by hand (`src/world`). `ink.ts` draws the hatching, outlines, sky and paper. In dark mode the same scene turns into a scratchboard, where light is what gets scratched out
-- `route.ts` is the road and terrain, `things.ts` the landmarks, `engine.ts` the bike and camera
-- The bike, rider and dog were modelled with a Python script in Blender. Everything else is made in code when the page loads
-- The painted wall, film frames and kilometre stones are drawn on canvases (`draw.ts`)
-- The elevation profile on the home page can be dragged. Engine and wind sounds are synthesised, and off until you ask
-- Slower devices get lower drawing quality automatically. Without WebGL you get a still drawing, and visitors who ask for less motion get a world that only moves when they scroll
-- Technology logos are from [Simple Icons](https://simpleicons.org) (CC0), loader icons from [Phosphor](https://phosphoricons.com) (MIT)
+- Every place is modelled by Python scripts in Blender (`assets/render`) and rendered with Cycles. No downloaded models or textures
+- `src/shared/Film.tsx` plays the rendered frames on a canvas as you scroll. `reel.ts` loads every sixteenth frame first and keeps only a few decoded, so phones do not run out of memory
+- Day and night are rendered separately, and so are wide and tall screens
+- Visitors who ask for less motion get pictures that only change when they scroll
 - The chat uses `gpt-oss-120b` on Groq, with a backup model, a topic filter and a rate limit
 
 ## Run it
