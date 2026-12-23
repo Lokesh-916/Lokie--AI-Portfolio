@@ -76,8 +76,6 @@ export const EDUCATION: School[] = [
     from: '2019',
     to: '2021',
     place: 'Nellore, Andhra Pradesh',
-    score: '599/600',
-    scoreLabel: 'Class 10 marks',
     subjects: [],
   },
   {
@@ -100,23 +98,15 @@ export const EDUCATION: School[] = [
 
 export const SKILLS = [
   { name: 'AI systems', items: ['Agents and tool calling', 'RAG', 'LangChain', 'AutoGen', 'CrewAI', 'Hugging Face', 'Ollama', 'FAISS', 'Pinecone', 'Weaviate'] },
-  { name: 'Machine learning', items: ['PyTorch', 'TensorFlow', 'scikit-learn', 'Transformers', 'OpenCV', 'NumPy', 'Pandas', 'Computer vision', 'NLP'] },
+  { name: 'Machine learning', items: ['PyTorch', 'TensorFlow', 'scikit-learn', 'Transformers', 'NumPy', 'Pandas', 'NLP'] },
   { name: 'Full stack', items: ['Python', 'TypeScript', 'JavaScript', 'FastAPI', 'Flask', 'Node.js', 'Express', 'React', 'Next.js', 'MongoDB', 'MySQL'] },
   { name: 'Learning now', items: ['Docker', 'Linux', 'DevOps', 'Cloud infrastructure'] },
-];
-
-// Told while the camera flies through the valley on the home page
-export const CLIMB = [
-  { title: 'A demo is the easy part', text: 'It works once, on a clean example, with someone friendly at the keyboard.' },
-  { title: 'Then the fog rolls in', text: 'Messy data. Answers with no source. Agents that lose the thread halfway.' },
-  { title: 'I find out why it fails', text: 'I take the system apart, fix the cause and test it on the real job.' },
-  { title: 'And I build the whole way up', text: 'Models, retrieval, tools, backend and the screen people actually touch.' },
 ];
 
 // Inner ring, middle ring, outer ring
 export const ORBITS = [
   ['Python', 'PyTorch', 'LangChain', 'Hugging Face', 'FastAPI'],
   ['React', 'TypeScript', 'TensorFlow', 'Ollama', 'CrewAI', 'MongoDB', 'Docker', 'Next.js'],
-  ['Node.js', 'scikit-learn', 'OpenCV', 'Flask', 'NumPy', 'Pandas', 'Linux', 'Git', 'MySQL', 'JavaScript', 'Streamlit', 'Tailwind'],
+  ['Node.js', 'scikit-learn', 'Flask', 'NumPy', 'Pandas', 'Linux', 'Git', 'MySQL', 'JavaScript', 'Streamlit', 'Tailwind'],
 ];
 

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import type { Project } from '@/content/projects';
 import { ICONS } from '@/content/icons';
 import { Liquid } from '@/components/Liquid';
@@ -48,6 +49,8 @@ function Stages() {
 export function Visual({ project: p, priority, sizes = '(max-width: 800px) 90vw, 760px' }: { project: Project; priority?: boolean; sizes?: string }) {
   if (p.slug === 'mr-video') return <Cluster />;
   if (p.slug === 'protoflow') return <Stages />;
+  // The diagram only makes sense with its input and output in view
+  if (p.slug === 'deep-dehazing' && p.image) return <div className="whole"><Image src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} sizes={sizes} /></div>;
   if (p.image) return <div className="screen"><Liquid src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} sizes={sizes} priority={priority} /></div>;
   const icons = p.stack.filter((s) => ICONS[s]);
   return (

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Footer } from '@/components/Footer';
+import { PageHead } from '@/components/PageHead';
 import { Winding } from '@/components/Winding';
 import { EXPERIENCE } from '@/content/site';
 
@@ -9,9 +10,8 @@ export const metadata: Metadata = { title: 'Experience', description: 'Internshi
 export default function Experience() {
   return (
     <>
-      <div className="sheet">
+      <PageHead shot="ladakh" at={30} title="The road so far" />
       <div className="wrap page">
-        <h1>The road so far</h1>
         <div className="route">
           <Winding />
           {EXPERIENCE.map((job) => (
@@ -28,7 +28,6 @@ export default function Experience() {
             </article>
           ))}
         </div>
-      </div>
       </div>
       <Footer />
     </>

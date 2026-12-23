@@ -1,32 +1,24 @@
 import type { Metadata } from 'next';
 import { Footer } from '@/components/Footer';
-import { Winding } from '@/components/Winding';
+import { PageHead } from '@/components/PageHead';
 import { EDUCATION } from '@/content/site';
 
 export const metadata: Metadata = { title: 'Education', description: 'B.Tech in Artificial Intelligence and Data Science at IIITDM Kurnool.' };
 
 export default function Education() {
+  const [now, ...before] = EDUCATION;
   return (
     <>
-      <div className="sheet">
-      <div className="wrap page">
-        <h1>Where I studied</h1>
-        <div className="route">
-          <Winding />
-          {EDUCATION.map((e) => (
-            <article key={e.school}>
-              <div className="info">
-                <p className="when">{e.from} to {e.to}</p>
-                <h2>{e.school}</h2>
-                <p className="lead">{e.course}</p>
-                <p className="muted">{e.place}</p>
-                {e.score && <div><p className="score">{e.score}</p><p className="muted">{e.scoreLabel}</p></div>}
-                {e.subjects.length > 0 && <div className="tags">{e.subjects.map((s) => <span key={s}>{s}</span>)}</div>}
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
+      <PageHead shot="forest" at={14} title="Where I studied" />
+      <div className="wrap page schools">
+        <article className="college">
+          <p className="when">{now.from} to {now.to}</p>
+          <h2>{now.school}</h2>
+          <p className="lead">{now.course}, {now.place}</p>
+          <div className="tags">{now.subjects.map((s) => <span key={s}>{s}</span>)}</div>
+          {now.score && <p className="quiet">{now.scoreLabel}: {now.score}</p>}
+        </article>
+        <ol>{before.map((e) => <li key={e.school}><span className="when">{e.from} to {e.to}</span><div><h3>{e.school}</h3><p className="muted">{e.course}, {e.place}</p></div>{e.score && <p className="quiet">{e.scoreLabel}: {e.score}</p>}</li>)}</ol>
       </div>
       <Footer />
     </>

@@ -28,7 +28,7 @@ export const PROJECTS: Project[] = [
       'A clip that is too dense for the model is split into five-second pieces and tried again, without stopping the run.',
     ],
     facts: [{ value: '24%', label: 'less time than my baseline, on the same video' }, { value: '3', label: 'MapReduce passes per question' }, { value: '73.3%', label: 'on a 15-question test, up from 66.7%' }],
-    stack: ['Python', 'MapReduce', 'Llama 3.2 Vision', 'Ollama', 'OpenCV', 'faster-whisper', 'Linux'],
+    stack: ['Python', 'MapReduce', 'Llama 3.2 Vision', 'Ollama', 'faster-whisper', 'Linux'],
     code: 'https://github.com/Lokesh-916/MR-Video',
   },
   {
