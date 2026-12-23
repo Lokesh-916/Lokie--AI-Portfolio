@@ -1,16 +1,15 @@
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
-import { Anybody, Hanken_Grotesk, Sedgwick_Ave_Display } from 'next/font/google';
+import { Anybody, Hanken_Grotesk } from 'next/font/google';
 import { Glide } from '@/components/Glide';
 import { Loader } from '@/components/Loader';
 import { Nav } from '@/components/Nav';
-import { World } from '@/components/World';
+import { Field } from '@/components/Field';
 import { SITE_URL } from '@/content/site';
 import './globals.css';
 
 const display = Anybody({ subsets: ['latin'], axes: ['wdth'], variable: '--font-display', display: 'swap' });
 const text = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-text', display: 'swap' });
-const tag = Sedgwick_Ave_Display({ subsets: ['latin'], weight: '400', variable: '--font-tag', display: 'swap' });
 
 const description = 'Lokesh Babu is an AI engineer who builds agents, retrieval systems and the full stack around them.';
 
@@ -33,12 +32,12 @@ try{if(!sessionStorage.getItem('seen')&&!matchMedia('(prefers-reduced-motion: re
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable} ${tag.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: gate }} />
       </head>
       <body>
-        <World />
+        <Field />
         <Loader />
         <Nav />
         <Glide />
