@@ -17,7 +17,7 @@ T5 = beside(land, road, 110, al, 4.4, 30, g, 1.4, 2.); scatter('rocks', T5, G['r
 for q_, y_ in ((114.5, 3.45), (119.5, -3.35), (125.2, 3.3), (126., 3.75), (131.6, -3.4), (138.6, 3.35)): pass
 tick('planted')
 rd = Ride(road, 1. if not NIGHT else 2., pup=False); S0, S1 = 112, 140
-for n, h, q, y in (('golden', .92, 114.5, 3.45), ('indie', .82, 119.5, -3.35), ('beagle', .66, 125.2, 3.3), ('pug2', .54, 126.0, 3.75), ('lab', .90, 131.6, -3.4), ('beagle2', .62, 138.6, 3.35)): stand(land, road, n, h, q, y, road.off(q+6.5, -.3))
+for n, h, q, y in (('golden', .92, 114.5, 3.45), ('indie', .82, 119.5, -3.35 if not TALL else 3.4), ('beagle', .66, 125.2, 3.3), ('pug2', .54, 126.0, 3.75), ('lab', .90, 131.6 if not TALL else 130., -3.4 if not TALL else 3.45), ('beagle2', .62, 138.6 if not TALL else 133.6, 3.35)): stand(land, road, n, h, q, y, road.off(q+6.5, -.3))
 if NIGHT: night(52, 110, 1.0, sky=.09)
 else: hdri('kloofendal_43d_clear_puresky', float(opt('sun', 75)), .75)
 c, cd = eye()
