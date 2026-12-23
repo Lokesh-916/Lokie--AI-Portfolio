@@ -1,83 +1,33 @@
+/* eslint-disable @next/next/no-img-element */
 import Form from 'next/form';
 import Link from 'next/link';
 import { ArrowRight, ArrowUp } from 'lucide-react';
-import { Doodle } from '@/components/Doodle';
 import { Footer } from '@/components/Footer';
-import { Climb } from '@/components/home/Climb';
-import type { DoodleName } from '@/content/doodles';
-import { PROJECTS } from '@/content/projects';
+import { Cut } from '@/components/home/Cut';
+import { FEATURED, PROJECTS } from '@/content/projects';
 import { CLIMB, EXPERIENCE } from '@/content/site';
-import { STOP } from '@/world/route';
+import { SCENES } from '@/paper/scenes';
 
-const by = (slug: string) => PROJECTS.find((p) => p.slug === slug)!;
-// Each stop on the road is a project, and the terrain there behaves like the project does
-const RIDE: { slug: keyof typeof STOP; doodle: DoodleName; side: 1 | -1; aside: string }[] = [
-  { slug: 'mr-video', doodle: 'film', side: 1, aside: 'every clip goes to a node' },
-  { slug: 'case-diary', doodle: 'files', side: 1, aside: 'it has read all of these' },
-  { slug: 'protoflow', doodle: 'gate', side: -1, aside: 'seven gates, one repair' },
-  { slug: 'sevasetu', doodle: 'bridge', side: 1, aside: 'setu means bridge' },
-  { slug: 'croporia', doodle: 'leaf', side: -1, aside: 'mind the crops' },
-];
-const MORE = PROJECTS.filter((p) => !(p.slug in STOP));
-
-function Stop({ slug, doodle, side, aside }: (typeof RIDE)[number]) {
-  const p = by(slug), fact = p.facts?.[0];
-  return (
-    <section className={`chapter ${side > 0 ? 'left' : 'right'}`} data-stop={STOP[slug]} data-side={-side}>
-      <div className="card">
-        <Doodle name={doodle} />
-        <h2>{p.name}</h2>
-        <p>{p.line}.</p>
-        {fact && <p className="fact"><b>{fact.value}</b> {fact.label}</p>}
-        <Link href={`/work/${p.slug}`} className="btn">Look inside <ArrowRight size={18} aria-hidden="true" /></Link>
-        <span className="scrawl" aria-hidden="true">{aside}</span>
-      </div>
-    </section>
-  );
-}
-const Line = ({ n, stop }: { n: number; stop: number }) => (
-  <section className="chapter line" data-stop={stop}><div><h2>{CLIMB[n].title}</h2><p>{CLIMB[n].text}</p></div></section>
-);
+const ink = (scene: string) => ('mc'.includes(SCENES[scene]?.wall ?? 'm') ? 'on-light' : 'on-dark');
+const Line = ({ n, scene, side }: { n: number; scene: string; side: number }) => <section className={`part ${ink(scene)} ${side > 0 ? 'l' : 'r'}`} data-scene={scene} data-side={side}><div><Cut text={CLIMB[n].title} /><p>{CLIMB[n].text}</p></div></section>;
 
 export default function Home() {
   return (
     <>
-      <Climb />
-      <section className="chapter front" data-stop={STOP.start}>
-        <h1 className="sr-only">Lokesh Babu, AI Engineer</h1>
-        <div className="intro">
-          <p>AI engineer. I take AI systems apart until I know why they work.</p>
-          <div className="acts"><Link href="/work" className="btn">See my work</Link><Link href="/chat" className="btn soft">Ask me anything</Link></div>
-        </div>
-        <span className="scrawl cue" aria-hidden="true">scroll to ride<svg viewBox="0 0 60 90"><path pathLength={100} d="M12 6Q50 18 34 44T38 82M22 68L38 83L50 65" /></svg></span>
+      <section className="part first on-light" data-scene="hero" data-side={1}>
+        <img src="/art/trio-tall.webp" alt="Lokesh leaning on a brown Himalayan 450 with a German Shepherd beside it" width={938} height={1264} fetchPriority="high" />
+        <div><Cut as="h1" text="Lokesh Babu" /><p>AI engineer. I take AI systems apart until I know why they work.</p><div className="acts"><Link href="/work" className="btn">See my work</Link><Link href="/chat" className="btn soft">Ask me anything</Link></div></div>
       </section>
-      <Line n={0} stop={78} />
-      {RIDE.map((r) => <Stop key={r.slug} {...r} />)}
-      <Line n={1} stop={922} />
-      <Stop slug="deep-dehazing" doodle="mist" side={1} aside="better" />
-      <Line n={2} stop={1046} />
-      <section className="chapter left" data-stop={STOP.stones} data-side={-1}>
-        <div className="card">
-          <Doodle name="road" />
-          <h2>Three milestones</h2>
-          <ul className="jobs">{EXPERIENCE.map((e) => <li key={e.company}><b>{e.company}</b><span>{e.role}, {e.from} to {e.to}</span></li>)}</ul>
-          <Link href="/experience" className="btn">What I did there <ArrowRight size={18} aria-hidden="true" /></Link>
-        </div>
-      </section>
-      <section className="chapter right" data-stop={1180} data-side={1}>
-        <div className="card">
-          <h2>{MORE.length} side roads</h2>
-          <ul className="roads">{MORE.map((p) => <li key={p.slug}><Link href={`/work/${p.slug}`}>{p.name}</Link></li>)}</ul>
-          <Link href="/work" className="btn">All {PROJECTS.length} projects <ArrowRight size={18} aria-hidden="true" /></Link>
-        </div>
-      </section>
-      <section className="chapter camp" data-stop={STOP.camp}>
-        <div>
-          <h2>Sit down, ask me something</h2>
-          <Form action="/chat" className="askbar"><input name="query" aria-label="Your question" placeholder="Why did MR. Video get faster?" maxLength={300} autoComplete="off" required /><button aria-label="Ask"><ArrowUp size={22} aria-hidden="true" /></button></Form>
-          <p>An AI version of me answers. It says so when it does not know.</p>
-        </div>
-      </section>
+      <Line n={0} scene="steps" side={-1} />
+      <Line n={1} scene="fog" side={1} />
+      <Line n={2} scene="eye" side={-1} />
+      {FEATURED.map((p, i) => { const f = p.facts?.[0], side = i % 2 ? -1 : 1; return (
+        <section key={p.slug} className={`part piece ${ink(p.slug)} ${side > 0 ? 'l' : 'r'}`} data-scene={p.slug} data-side={side}>
+          <div><Cut text={p.name} /><p>{p.line.replace(/([^?])$/, '$1.')}</p>{f && <p className="fact"><b>{f.value}</b><span>{f.label}</span></p>}<Link href={`/work/${p.slug}`} className="btn">Open <ArrowRight size={18} aria-hidden="true" /></Link></div>
+        </section>); })}
+      <section className="part cast on-dark" data-scene="cast" data-side={0}><div><Cut text="Full credits" /><ol>{PROJECTS.map((p) => <li key={p.slug}><Link href={`/work/${p.slug}`}><span>{p.kind}</span><b>{p.name}</b></Link></li>)}</ol></div></section>
+      <section className="part jobs l on-light" data-scene="road" data-side={1}><div><Cut text="Where I have worked" /><ul>{EXPERIENCE.map((e) => <li key={e.company}><b>{e.company}</b><span>{e.role}, {e.from} to {e.to}</span></li>)}</ul><Link href="/experience" className="btn">Read more <ArrowRight size={18} aria-hidden="true" /></Link></div></section>
+      <section className="part ask r on-dark" data-scene="dog" data-side={-1}><div><Cut text="Ask me something" /><p>An AI version of me answers. It says so when it does not know.</p><Form action="/chat" className="askbar"><input name="query" aria-label="Your question" placeholder="Why did MR. Video get faster?" maxLength={300} autoComplete="off" required /><button aria-label="Ask"><ArrowUp size={22} aria-hidden="true" /></button></Form></div></section>
       <Footer />
     </>
   );
