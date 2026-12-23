@@ -23,9 +23,9 @@ def job(p):
     os.makedirs(os.path.dirname(q), exist_ok=True); im = Image.open(p).convert('RGB')
     if n in ('lake', 'pass'):      # dusk light turns violet where warm haze meets blue sky, so green is lifted there
         a = np.asarray(im).astype(np.float32); a[..., 1] += .62*np.clip(np.minimum(a[..., 0], a[..., 2])-a[..., 1], 0, None); im = Image.fromarray(a.round().clip(0, 255).astype('uint8'))
-    im.save(q, quality=58, speed=6, max_threads=1); return 1
+    im.save(q+'.part', format='AVIF', quality=58, speed=6, max_threads=1); os.replace(q+'.part', q); return 1      # a crash never leaves half a file behind
 if __name__ == '__main__':
     F = [f for d in sys.argv[1:] for f in sorted(glob.glob(d+'/*.webp')+glob.glob(d+'/*.png'))]
-    with ProcessPoolExecutor(3) as ex: print('encoded', sum(ex.map(job, F, chunksize=4)))
+    with ProcessPoolExecutor(4) as ex: print('encoded', sum(ex.map(job, F, chunksize=4)))
     for r, _, fs in os.walk(OUT):
         if fs: print(os.path.relpath(r, OUT), len(fs), round(sum(os.path.getsize(os.path.join(r, f)) for f in fs)/1e6, 2), 'MB')

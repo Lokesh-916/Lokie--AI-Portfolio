@@ -27,7 +27,7 @@ export function Gallery() {
           const p = PROJECTS.find((x) => x.slug === slug)!;
           return (
             <Beat key={slug} from={STOP(i) - 0.062} to={STOP(i) + 0.05} className={`label ${i % 2 ? 'right' : 'left'}`}>
-              <h2>{p.name}</h2><p className="form">{form}</p><p>{text}</p><p className="does">{p.line}.</p><ProjectButton slug={slug}>Read about this work</ProjectButton>
+              <h2>{p.name}</h2><p className="form">{form}</p><p>{text}</p><p className="does">{p.line.replace(/([^?.!])$/, '$1.')}</p><ProjectButton slug={slug}>Read about this work</ProjectButton>
             </Beat>
           );
         })}

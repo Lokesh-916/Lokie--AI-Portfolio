@@ -30,7 +30,7 @@ export function Board() {
         <Beat from={0} to={0.1} className="intro"><h1>Built to find out why</h1><p>I am Lokesh, an AI engineer. I open up AI systems, find the part that fails and make it hold.</p></Beat>
         {STOPS.map(([slug, form], i) => {
           const p = PROJECTS.find((x) => x.slug === slug)!, at = 0.21 + 0.14 * i;
-          return <Beat key={slug} from={at - 0.06} to={at + 0.055} className="spec"><p className="form">{form}</p><h2>{p.name}</h2><p>{p.line}.</p>{p.facts && <dl>{p.facts.slice(0, 2).map((f) => <div key={f.label}><dt>{f.value}</dt><dd>{f.label}</dd></div>)}</dl>}<ProjectButton slug={slug}>Open the datasheet</ProjectButton></Beat>;
+          return <Beat key={slug} from={at - 0.06} to={at + 0.055} className="spec"><p className="form">{form}</p><h2>{p.name}</h2><p>{p.line.replace(/([^?.!])$/, '$1.')}</p>{p.facts && <dl>{p.facts.slice(0, 2).map((f) => <div key={f.label}><dt>{f.value}</dt><dd>{f.label}</dd></div>)}</dl>}<ProjectButton slug={slug}>Open the datasheet</ProjectButton></Beat>;
         })}
         <span className="trace" ref={bar} aria-hidden="true" />
       </Film>
