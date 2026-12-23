@@ -1,17 +1,17 @@
 /** The name on the first screen, made of dots. They swarm in, move away from the pointer and blow off when the ride starts. */
 export function openLetters(phone: boolean) {
-  const MAX = phone ? 3600 : 9500, d = new Float32Array(MAX * 4), v = new Float32Array(MAX * 2), home = new Float32Array(MAX * 3), pull = new Float32Array(MAX), mouse = { x: -999, y: -999 };
+  const MAX = phone ? 4400 : 12000, d = new Float32Array(MAX * 4), v = new Float32Array(MAX * 2), home = new Float32Array(MAX * 3), pull = new Float32Array(MAX), mouse = { x: -999, y: -999 };
   let n = 0, w = 1, h = 1;
   return {
     d, mouse, count: () => n,
-    /** Finds a dot for every spot of ink in the words, on a tilted grid like a printing screen */
+    /** Finds a dot for every spot of ink in the words, on a tilted grid like a printing screen. Dots on an edge are smaller, by how much ink they cover */
     lay(lines: string[], W: number, H: number, box: { x: number; y: number; size: number; right?: boolean }) {
       w = W; h = H; const { size } = box, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true })!, face = getComputedStyle(document.documentElement).getPropertyValue('--font-display') || 'sans-serif';
       const ink = () => { g.font = `800 ${size}px ${face}`; g.letterSpacing = `${-size * 0.02}px`; }; ink(); c.width = Math.ceil(Math.max(...lines.map((l) => g.measureText(l).width)) + size * 0.1); c.height = Math.ceil(size * (0.92 * lines.length + 0.25)); ink(); lines.forEach((l, i) => g.fillText(l, 0, size * (0.82 + i * 0.92)));
-      const px = g.getImageData(0, 0, c.width, c.height).data; let list: number[][] = [], step = Math.max(phone ? 2.6 : 3.6, size / 46);
+      const px = g.getImageData(0, 0, c.width, c.height).data; let list: number[][] = [], step = Math.max(phone ? 2.3 : 3.1, size / 52);
       for (;;) {
         list = []; const cos = Math.cos(0.42) * step, sin = Math.sin(0.42) * step, m = Math.ceil((c.width + c.height) / step / 1.4);
-        for (let a = -m; a < m; a++) for (let b = -m; b < m; b++) { const x = c.width / 2 + a * cos - b * sin, y = c.height / 2 + a * sin + b * cos; if (x < 0 || y < 0 || x >= c.width || y >= c.height) continue; const k = px[((y | 0) * c.width + (x | 0)) * 4 + 3] / 255; if (k > 0.3) list.push([x + box.x, y + box.y, step * 0.5 * (0.7 + 0.42 * k)]); }
+        for (let a = -m; a < m; a++) for (let b = -m; b < m; b++) { const x = c.width / 2 + a * cos - b * sin, y = c.height / 2 + a * sin + b * cos; if (x < 0 || y < 0 || x >= c.width || y >= c.height) continue; let k = 0; for (let i = 0; i < 9; i++) k += (px[(Math.round(y + ((i / 3 | 0) - 1) * step * 0.36) * c.width + Math.round(x + (i % 3 - 1) * step * 0.36)) * 4 + 3] || 0) / 2295; if (k > 0.14) list.push([x + box.x, y + box.y, step * 0.56 * Math.sqrt(k)]); }
         if (list.length <= MAX) break; step *= 1.05;
       }
       const first = n === 0; n = list.length;

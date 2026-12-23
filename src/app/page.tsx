@@ -40,8 +40,8 @@ export default function Home() {
           <Beat key={e.company} shot="ladakh" from={a} to={b} className="say left stone"><p className="when">{e.from} to {e.to}</p><h2>{e.company}</h2><p>{e.summary}</p>{e.current && <Link href="/experience" className="btn">The whole road <ArrowRight size={18} aria-hidden="true" /></Link>}</Beat>
         ))}
 
-        <Beat shot="snow" from={0.16} to={0.47} className="say left"><h2>Does a model forget, or only stay quiet?</h2><p>That is my final-year project, with two teammates.</p><Link href="/work/unlearning" className="btn">Read the question <ArrowRight size={18} aria-hidden="true" /></Link></Beat>
-        <Beat shot="snow" from={0.55} to={0.86} className="say left"><h2>Next, a full-time role</h2><p>AI engineering, on a problem worth obsessing over.</p><Link href="/contact" className="btn">Write to me <ArrowRight size={18} aria-hidden="true" /></Link></Beat>
+        <Beat shot="snow" from={0.16} to={0.47} className="say left long"><h2>Does a model forget, or only stay quiet?</h2><p>That is my final-year project, with two teammates.</p><Link href="/work/unlearning" className="btn">Read the question <ArrowRight size={18} aria-hidden="true" /></Link></Beat>
+        <Beat shot="snow" from={0.55} to={0.86} className="say left"><h2>Next, a full‑time role</h2><p>AI engineering, on a problem worth obsessing over.</p><Link href="/contact" className="btn">Write to me <ArrowRight size={18} aria-hidden="true" /></Link></Beat>
 
         <Beat shot="camp" from={0.24} to={2} className="fire">
           <Image src="/lokie/wave.webp" alt="" width={260} height={420} />

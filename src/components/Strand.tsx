@@ -19,11 +19,11 @@ export function Strand({ bases, small }: { bases: Base[]; small?: boolean }) {
     const size = () => { w = el.clientWidth; h = el.clientHeight; const d = Math.min(devicePixelRatio, 2); cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); const c = getComputedStyle(el); ink = c.getPropertyValue('--ink').trim(); hot = c.getPropertyValue('--hot').trim(); tone = [ink, hot, c.getPropertyValue('--bg').trim()].map((v) => [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16))); draw(); };
     const gap = () => Math.max(small ? 92 : 104, (w + 160) / n), twist = () => (w < 700 ? 0.0092 : 0.0066);
     const draw = () => {
-      const s = gap(), all = s * n, A = h * 0.36, k = twist(); g.clearRect(0, 0, w, h);
+      const s = gap(), all = s * n, A = h * (small ? 0.27 : 0.36), k = twist(); g.clearRect(0, 0, w, h);
       const at = (x: number, side: number) => { const a = x * k + off * 0.011 + (side ? Math.PI : 0); return [h / 2 + Math.sin(a) * A, Math.cos(a)] as const; };
       const rung = Array.from({ length: n }, (_, i) => ((((i * s + off) % all) + all) % all) - 80);
       const band = (front: boolean) => { for (const side of [0, 1]) for (let x = -20; x < w + 20; x += 5) { const [y, z] = at(x, side), [y2] = at(x + 6, side); if (z > 0 !== front) continue; const f = 0.2 + 0.4 * (z + 1); g.strokeStyle = `rgb(${tone[side].map((v, i) => Math.round(v * f + tone[2][i] * (1 - f))).join(' ')})`; g.lineWidth = 3 + 9 * (z + 1) / 2; g.lineCap = 'butt'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 6, y2); g.stroke(); } };
-      band(false); g.globalAlpha = 0.28; g.strokeStyle = ink; g.lineWidth = 2; for (const x of rung) { const [a] = at(x, 0), [b] = at(x, 1); g.beginPath(); g.moveTo(x, a); g.lineTo(x, b); g.stroke(); } band(true); g.globalAlpha = 1;
+      band(false); g.globalAlpha = 0.28; g.strokeStyle = ink; g.lineWidth = 2; for (const x of rung) { const [a] = at(x, 0), [b] = at(x, 1); g.beginPath(); g.moveTo(x, a); g.lineTo(x, b); g.stroke(); } g.globalAlpha = 1; band(true);
       rung.forEach((x, i) => [0, 1].forEach((side) => { const [y, z] = at(x, side), e = nodes[i * 2 + side], f = (z + 1) / 2; e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${(0.56 + 0.5 * f).toFixed(3)})`; e.style.zIndex = String(Math.round(f * 20) + 1); e.style.setProperty('--far', (1 - f).toFixed(2)); }));
     };
     const step = (t: number) => { frame = 0; if (!seen || document.hidden) return; frame = requestAnimationFrame(step); const dt = Math.min((t - last) / 1000, 0.05); last = t; if (!held) { speed = mix(speed, hold.current || still ? 0 : 26, 1 - Math.exp(-dt * 2.4)); off += speed * dt; } draw(); };
@@ -40,7 +40,7 @@ export function Strand({ bases, small }: { bases: Base[]; small?: boolean }) {
     <div className={`strand${small ? ' small' : ''}`}>
       <div className="helix" ref={box} onPointerEnter={(e) => { hold.current = e.pointerType === 'mouse'; }} onPointerLeave={() => { hold.current = false; }}>
         <canvas ref={art} aria-hidden="true" />
-        {rungs.flatMap((r, i) => r.map((b, side) => { const again = i * 2 + side >= list.length, { name } = list[b]; return <button key={`${i}-${side}`} className="base" aria-hidden={again || undefined} tabIndex={again ? -1 : undefined} aria-pressed={b === pick} onClick={() => setPick(b)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setPick(b); }}>{ICONS[name] ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name]} /></svg> : <em>{name.slice(0, 2)}</em>}<span>{name}</span></button>; }))}
+        {rungs.flatMap((r, i) => r.map((b, side) => { const again = i * 2 + side >= list.length, { name } = list[b]; return <button key={`${i}-${side}`} className="base" aria-hidden={again || undefined} tabIndex={again ? -1 : undefined} aria-pressed={b === pick} onClick={() => setPick(b)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setPick(b); }}>{ICONS[name] ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name]} /></svg> : <em>{name[0].toUpperCase()}</em>}<span>{name}</span></button>; }))}
       </div>
       {!small && <p className="used" aria-live="polite" key={now.name}><b>{now.name}</b>{now.used?.map((p) => <Link key={p.slug} href={`/work/${p.slug}`}>{p.name}</Link>)}</p>}
     </div>
