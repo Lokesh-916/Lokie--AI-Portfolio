@@ -18,3 +18,4 @@
   .w-pass .stage::after { background: linear-gradient(color-mix(in srgb, var(--bg) 66%, transparent), transparent 52%); } .w-pass .beat { top: 92px; transform: none; width: auto; right: var(--edge); } .w-pass .hero h1 { font-size: 21vw; } .w-pass .beat h2 { font-size: 2.375rem; } .w-pass .beat p { margin-top: 14px; }
   .road { margin-top: 48px; } .road svg { width: 44px; } .rider { display: none; } .road li, .road li:nth-child(even) { width: auto; margin-left: 68px; min-height: 230px; }
 }
+@media (min-width: 761px) { :root:not([data-theme='dark']) .w-pass .stage::after { background: linear-gradient(color-mix(in srgb, var(--bg) 84%, transparent), transparent 15%), linear-gradient(90deg, color-mix(in srgb, var(--bg) 82%, transparent) 12%, transparent 50%); } }

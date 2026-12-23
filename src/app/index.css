@@ -5,3 +5,4 @@
 .pick .poster img { transition: scale 1.4s var(--flow); }
 @media (hover: hover) and (min-width: 761px) { .pick li:hover, .pick li:focus-within { flex-grow: 2.6; } .pick li:hover .poster img { scale: 1.04; } .pick .cap > span { opacity: 0; transition: opacity 0.4s; width: 34ch; } .pick li:hover .cap > span, .pick li:focus-within .cap > span { opacity: 1; } }
 @media (max-width: 760px) { .pick ul { flex-direction: column; } .pick li { flex: none; height: 62svh; } .pick header p { font-size: 16px; } }
+@media (max-width: 760px) { .pick header { gap: 14px; } .pick h1 { white-space: nowrap; } .pick header p { font-size: 15px; white-space: nowrap; } }
