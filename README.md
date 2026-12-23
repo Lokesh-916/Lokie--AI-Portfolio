@@ -2,19 +2,18 @@
 
 My portfolio: https://lokie-ai-portfolio.vercel.app
 
-![My name standing on stilts above a mountain road, with a rider and a German Shepherd on a Himalayan 450](public/og.jpg)
+![My name in wide black letters beside a portrait made of thousands of dots on a lime circle](public/og.jpg)
 
-The whole site happens on one hand-drawn mountain road. Scrolling rides a Himalayan 450 up it, with a German Shepherd on the back seat. Each project changes the terrain: film clips fly to two towers, seven gates stand over the road, a bridge crosses the gorge, and fog clears. The ride ends at a campfire, where a chat answers questions about me. Other pages open as sheets of paper over the same world.
+One sheet of 21,000 dots sits behind every page. Scroll, and the same dots leave one picture and swarm into the next: a portrait, a stack of case files, a sphere with one side coming loose, a bridge, a dog. Move the cursor through them and they scatter, then find their way back.
 
 ## How it is built
 
 - Next.js 15, React 19, TypeScript and plain CSS, hosted on Vercel
-- The world is three.js with shaders written by hand (`src/world`). `ink.ts` draws the hatching, outlines, sky and paper. In dark mode the same scene turns into a scratchboard, where light is what gets scratched out
-- `route.ts` is the road and terrain, `things.ts` the landmarks, `engine.ts` the bike and camera
-- The bike, rider and dog were modelled with a Python script in Blender. Everything else is made in code when the page loads
-- The painted wall, film frames and kilometre stones are drawn on canvases (`draw.ts`)
-- The elevation profile on the home page can be dragged. Engine and wind sounds are synthesised, and off until you ask
-- Slower devices get lower drawing quality automatically. Without WebGL you get a still drawing, and visitors who ask for less motion get a world that only moves when they scroll
+- The dots are plain WebGL2, with no 3D library. Each dot is on its own spring (`src/dots/field.ts`), so any change can be interrupted halfway
+- The pictures are drawn in code or read from a sketch, then sampled on a tilted grid like a printing screen (`src/dots/shapes.ts`)
+- `src/components/Field.tsx` picks the picture from the section in view. Any section with `data-dots` can ask for one
+- In dark mode the dots become the light, and turn dark again where they cross the lime shape
+- Phones get fewer dots. Visitors who ask for less motion get still pictures, and browsers without WebGL get the original sketch
 - Technology logos are from [Simple Icons](https://simpleicons.org) (CC0), loader icons from [Phosphor](https://phosphoricons.com) (MIT)
 - The chat uses `gpt-oss-120b` on Groq, with a backup model, a topic filter and a rate limit
 
