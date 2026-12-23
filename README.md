@@ -2,19 +2,18 @@
 
 My portfolio: https://lokie-ai-portfolio.vercel.app
 
-![My name standing on stilts above a mountain road, with a rider and a German Shepherd on a Himalayan 450](public/og.jpg)
+![My name in cut-out letters beside a sketch of me, a Himalayan 450 and a German Shepherd in front of a red paper sun](public/og.jpg)
 
-The whole site happens on one hand-drawn mountain road. Scrolling rides a Himalayan 450 up it, with a German Shepherd on the back seat. Each project changes the terrain: film clips fly to two towers, seven gates stand over the road, a bridge crosses the gorge, and fog clears. The ride ends at a campfire, where a chat answers questions about me. Other pages open as sheets of paper over the same world.
+A film title sequence made of cut paper. The same handful of paper shapes rearranges itself into every scene: a sunrise, an eye, a projector, a head with one memory lifted out, a bridge, a road into the hills. Every project gets its own title card, and the full list rolls like closing credits. Dark mode is the late show: the wall goes black and the black paper takes the wall's colour.
 
 ## How it is built
 
 - Next.js 15, React 19, TypeScript and plain CSS, hosted on Vercel
-- The world is three.js with shaders written by hand (`src/world`). `ink.ts` draws the hatching, outlines, sky and paper. In dark mode the same scene turns into a scratchboard, where light is what gets scratched out
-- `route.ts` is the road and terrain, `things.ts` the landmarks, `engine.ts` the bike and camera
-- The bike, rider and dog were modelled with a Python script in Blender. Everything else is made in code when the page loads
-- The painted wall, film frames and kilometre stones are drawn on canvases (`draw.ts`)
-- The elevation profile on the home page can be dragged. Engine and wind sounds are synthesised, and off until you ask
-- Slower devices get lower drawing quality automatically. Without WebGL you get a still drawing, and visitors who ask for less motion get a world that only moves when they scroll
+- The scenes are short lists of points in five colours (`src/paper/scenes.ts`). A project without its own scene gets one worked out from its name
+- `src/paper/stage.ts` draws them on a plain 2D canvas. Shapes are cut into the same number of points, so any one can turn into any other
+- Between scenes the paper shifts twelve times a second, like stop motion, which also keeps it light on phones
+- `src/components/Stage.tsx` picks the scene from the section in view. Titles are cut letter by letter in `src/components/home/Cut.tsx`
+- Visitors who ask for less motion get still scenes
 - Technology logos are from [Simple Icons](https://simpleicons.org) (CC0), loader icons from [Phosphor](https://phosphoricons.com) (MIT)
 - The chat uses `gpt-oss-120b` on Groq, with a backup model, a topic filter and a rate limit
 
