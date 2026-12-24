@@ -1,40 +1,30 @@
-export const SHOTS = [
-  { id: 'ghats', name: 'Western Ghats', wide: 64, tall: 32, screens: 4.6 },
-  { id: 'forest', name: 'Forest road', wide: 56, tall: 28, screens: 4.4 },
-  { id: 'falls', name: 'The falls', wide: 52, tall: 26, screens: 4.4 },
-  { id: 'ladakh', name: 'Ladakh', wide: 76, tall: 38, screens: 5.4 },
-  { id: 'snow', name: 'Snow pass', wide: 48, tall: 24, screens: 4.2 },
-  { id: 'camp', name: 'Camp', wide: 48, tall: 24, screens: 3.4 },
+/** The film is one ride. Everything on it is placed in metres from the start, so words, dogs and air all agree. */
+export const PLACES = [
+  { id: 'ghats', from: 0 }, { id: 'forest', from: 40 }, { id: 'falls', from: 78 }, { id: 'ladakh', from: 110 }, { id: 'snow', from: 162 }, { id: 'camp', from: 198 },
 ] as const;
-export type ShotId = (typeof SHOTS)[number]['id'];
-/** Where each place begins, in screens of scrolling */
-export const START: number[] = SHOTS.map((_, i) => SHOTS.slice(0, i).reduce((n, s) => n + s.screens, 0));
-export const SCREENS = SHOTS.reduce((n, s) => n + s.screens, 0);
-/** How long the dots are in the air between two places, in screens of scrolling */
-export const SWAP = 1.1;
+export type PlaceId = (typeof PLACES)[number]['id'];
+export const METRES = 238;
+/** Pictures in the film, for wide and tall screens */
+export const FRAMES = { wide: 561, tall: 281 } as const;
+/** How many screens of scrolling the ride takes */
+export const SCREENS = 38;
+/** The picture taken at a point of the ride */
+export const frameAt = (metres: number, shape: keyof typeof FRAMES = 'wide') => (metres / METRES) * (FRAMES[shape] - 1);
 
 export interface Dog { id: string; name: string; says: string }
-export const DOGS: Partial<Record<ShotId, Dog[]>> = {
-  forest: [
-    { id: 'golden', name: 'Golden Retriever', says: 'has never met a stranger' },
-    { id: 'indie', name: 'Indie', says: 'runs this whole road' },
-    { id: 'beagle', name: 'Beagle', says: 'smelled your lunch from here' },
-    { id: 'pug2', name: 'Pug', says: 'walked four steps, needs a break' },
-    { id: 'lab', name: 'Labrador', says: 'would like the ball now' },
-    { id: 'beagle2', name: 'Beagle pup', says: 'is mostly ears' },
-  ],
-  falls: [{ id: 'gsdside', name: 'German Shepherd', says: 'always gets the back seat' }],
-  snow: [
-    { id: 'husky', name: 'Husky', says: 'thinks this is warm' },
-    { id: 'husky2', name: 'Another Husky', says: 'was told to wait here' },
-  ],
-  camp: [
-    { id: 'indie2', name: 'Indie', says: 'guards the tent' },
-    { id: 'gsd2', name: 'German Shepherd', says: 'guards the biscuits' },
-    { id: 'beagle3', name: 'Beagle', says: 'followed you all the way' },
-    { id: 'golden2', name: 'Golden Retriever', says: 'saved you a seat' },
-  ],
-};
-export const PACK = Object.values(DOGS).flat().length;
-/** Centre x, centre y and height of each dog on every frame, as shares of the picture. 0 when it is out of view. */
-export type Tracks = Record<'wide' | 'tall', Partial<Record<ShotId, Record<string, ([number, number, number] | 0)[]>>>>;
+export const DOGS: Dog[] = [
+  { id: 'golden', name: 'Golden Retriever', says: 'has never met a stranger' },
+  { id: 'indie', name: 'Indie', says: 'runs this whole road' },
+  { id: 'beagle', name: 'Beagle', says: 'smelled your lunch from here' },
+  { id: 'pug2', name: 'Pug', says: 'walked four steps, needs a break' },
+  { id: 'lab', name: 'Labrador', says: 'would like the ball now' },
+  { id: 'beagle2', name: 'Beagle pup', says: 'is mostly ears' },
+  { id: 'husky', name: 'Husky', says: 'thinks this is warm' },
+  { id: 'husky2', name: 'Another Husky', says: 'was told to wait here' },
+  { id: 'indie2', name: 'Indie', says: 'guards the tent' },
+  { id: 'gsd2', name: 'German Shepherd', says: 'guards the biscuits' },
+  { id: 'beagle3', name: 'Beagle', says: 'followed you all the way' },
+  { id: 'golden2', name: 'Golden Retriever', says: 'saved you a seat' },
+];
+/** Centre x, centre y and height of each dog, as shares of the picture, on every second wide frame from the first one it is seen in */
+export type Tracks = Record<'wide' | 'tall', Record<string, { from: number; at: ([number, number, number] | 0)[] }>>;

@@ -34,8 +34,8 @@ export default function About() {
       <section className="life">
         <div className="wrap"><h2>Away from the screen</h2></div>
         <div className="wrap mosaic">
-          <article className="big"><Still shot="ladakh" at={12} dots /><div><h3>Mountains over beaches</h3><p>Every time. Ladakh on a Royal Enfield Himalayan is the trip I most want to make.</p></div></article>
-          <article><Still shot="forest" at={6} dots /><div><h3>Every dog is a good dog</h3><p>German Shepherds most of all.</p></div></article>
+          <article className="big"><Still at={140} dots /><div><h3>Mountains over beaches</h3><p>Every time. Ladakh on a Royal Enfield Himalayan is the trip I most want to make.</p></div></article>
+          <article><Still at={67} dots /><div><h3>Every dog is a good dog</h3><p>German Shepherds most of all.</p></div></article>
           <article className="solid money"><h3>Money that works while I sleep</h3><p>I spend a lot of time on personal finance: how money grows, how income can keep arriving without you, and how early that can buy freedom.</p><svg viewBox="0 0 300 90" aria-hidden="true"><path d="M4 84C90 80 170 70 296 6" pathLength={1} /></svg></article>
           <article className="solid lift"><h3>The gym</h3><p>The other place I build something.</p><svg viewBox="0 0 220 80" aria-hidden="true"><g><rect x="8" y="14" width="18" height="52" rx="6" /><rect x="30" y="4" width="18" height="72" rx="6" /><rect x="48" y="35" width="124" height="10" /><rect x="172" y="4" width="18" height="72" rx="6" /><rect x="194" y="14" width="18" height="52" rx="6" /></g></svg></article>
           <article className="solid side"><h3>Telugu cinema and Royal Challengers Bengaluru</h3><p>I follow one closely and support the other through all of it.</p></article>

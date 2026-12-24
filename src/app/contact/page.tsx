@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Contact', description: 'Write to Lok
 export default function Contact() {
   return (
     <>
-      <PageHead shot="camp" at={26} title="Say hello"><p className="lead">I am open to full-time AI Engineer roles, and always glad to hear about a problem worth solving.</p><CopyMail /></PageHead>
+      <PageHead at={232} title="Say hello"><p className="lead">I am open to full-time AI Engineer roles, and always glad to hear about a problem worth solving.</p><CopyMail /></PageHead>
       <section className="wrap page">
         <h2>Send me a postcard</h2>
         <Postcard />

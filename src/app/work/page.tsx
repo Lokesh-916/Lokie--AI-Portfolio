@@ -16,7 +16,7 @@ const BASES = [...new Set(PROJECTS.flatMap((p) => p.stack))].filter((n) => ICONS
 export default function Work() {
   return (
     <>
-      <PageHead shot="falls" at={34} title="Things I have built"><p className="lead">Each one began with a problem I could describe in a sentence. Scroll to turn the dial.</p></PageHead>
+      <PageHead at={88} title="Things I have built"><p className="lead">Each one began with a problem I could describe in a sentence. Scroll to turn the dial.</p></PageHead>
       <Dial />
       <section className="threads">
         <div className="wrap"><h2>What holds them together</h2><p className="lead">Every tool I have used, and where. Drag the strand, then pick one.</p></div>

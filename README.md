@@ -4,15 +4,15 @@ My portfolio: https://lokie-ai-portfolio.vercel.app
 
 ![A rider on a cream Himalayan 450 on a mountain road, with my name above it](public/og.jpg)
 
-The home page is a short film that you scroll. A rider goes from the Western Ghats through a forest, past a waterfall, up to Ladakh, over a snow pass and into a camp. It plays by day in the light theme and by night in the dark one. My work appears along the way, 13 dogs wait to be patted, and a German Shepherd called Lokie answers questions about me.
+The home page is a short film that you scroll, shot as one unbroken take. A rider goes from the Western Ghats through a forest, past a waterfall, up to Ladakh, over a snow pass and into a camp. It plays by day in the light theme and by night in the dark one. My work appears along the way, dogs wait to be patted, there is an engine to start, and a German Shepherd called Lokie answers questions about me.
 
 ## How it is built
 
 - Next.js 15, React 19, TypeScript and plain CSS, hosted on Vercel
-- The film is six shots rendered in Blender Cycles. The scenes are Python scripts in `assets/render`: terrain, roads, the bike, the rider, water and planting. `queue.sh` renders every frame and `encode.py` turns them into AVIF
-- `src/ride` plays it. The scroll position picks a frame, WebGL draws it, and between two places the picture breaks into dots and comes back together as the next one. Phones get their own upright version
+- The film is one 238 metre ride rendered in Blender Cycles. The scenes are Python scripts in `assets/render`: terrain, roads, the bike, the rider, water and planting. `take.py` holds the single camera path. `queue.sh` renders six lands from that same camera, `join.py` blends each one into the next by distance along the road, and `finish.sh` fills in the frames between and writes AVIF
+- `src/ride` plays it. The scroll position picks a frame and WebGL draws it, blended with its neighbour. The engine sound is synthesised in the browser and follows the scroll speed. Phones get their own upright version
 - Each dog's position is exported from Blender for every frame, so the buttons stay on the dogs
-- The name, the footer sign and the still pictures use the same dots, and move a little all the time
+- The name, the footer sign and the still pictures are made of dots, and move a little all the time
 - Visitors who ask for less motion get still frames
 - Plants, rocks and skies are from [Poly Haven](https://polyhaven.com) (CC0) and technology logos from [Simple Icons](https://simpleicons.org) (CC0)
 - The chat uses `gpt-oss-120b` on Groq, with a backup model, a topic filter and a rate limit

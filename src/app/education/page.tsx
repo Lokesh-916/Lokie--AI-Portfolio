@@ -9,7 +9,7 @@ export default function Education() {
   const [now, ...before] = EDUCATION;
   return (
     <>
-      <PageHead shot="forest" at={14} title="Where I studied" />
+      <PageHead at={71} title="Where I studied" />
       <div className="wrap page schools">
         <article className="college">
           <p className="when">{now.from} to {now.to}</p>

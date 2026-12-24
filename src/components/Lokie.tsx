@@ -10,8 +10,8 @@ const SAYS: Record<(typeof POSES)[number], string> = { sit: 'Listening', think: 
 /** The dog who runs the chat. He follows what is happening, naps when it is quiet and enjoys being patted. */
 export function Lokie({ mood, talking }: { mood: Mood; talking: boolean }) {
   const [extra, setExtra] = useState<'jump' | 'sleep' | null>(null), nap = useRef(0), pose = extra === 'jump' || (extra && mood === 'sit') ? extra! : mood;
-  useEffect(() => { setExtra(null); clearTimeout(nap.current); if (mood === 'sit') nap.current = window.setTimeout(() => setExtra('sleep'), 45000); return () => clearTimeout(nap.current); }, [mood, talking]);
-  const pat = () => { setExtra('jump'); clearTimeout(nap.current); nap.current = window.setTimeout(() => { setExtra(null); nap.current = window.setTimeout(() => setExtra('sleep'), 45000); }, 1300); };
+  useEffect(() => { setExtra(null); clearTimeout(nap.current); if (mood === 'sit') nap.current = window.setTimeout(() => setExtra('sleep'), 9000); return () => clearTimeout(nap.current); }, [mood, talking]);
+  const pat = () => { setExtra('jump'); clearTimeout(nap.current); nap.current = window.setTimeout(() => { setExtra(null); nap.current = window.setTimeout(() => setExtra('sleep'), 9000); }, 1300); };
   return (
     <aside className={`lokie${talking ? ' talking' : ''}`} data-pose={pose}>
       <p className="who">Lokie</p>

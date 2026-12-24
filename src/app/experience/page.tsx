@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Experience', description: 'Internshi
 export default function Experience() {
   return (
     <>
-      <PageHead shot="ladakh" at={30} title="The road so far" />
+      <PageHead at={126} title="The road so far" />
       <div className="wrap page">
         <div className="route">
           <Winding />

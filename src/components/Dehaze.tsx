@@ -11,7 +11,7 @@ export function Dehaze() {
   const [haze, setHaze] = useState(78);
   return (
     <figure className="dehaze" style={{ '--haze': haze / 100 } as React.CSSProperties}>
-      <div className="shot"><Still shot="ghats" at={34} /><i className="mist" aria-hidden="true" /><b>Input</b></div>
+      <div className="shot"><Still at={20} /><i className="mist" aria-hidden="true" /><b>Input</b></div>
       <svg viewBox="0 0 700 380" className="draw" role="img" aria-label="A U-Net. A MiT-B3 encoder shrinks the photo in four steps, a decoder builds it back up, and skip connections carry detail across.">
         {ENC.map(([x, h], i) => <path key={x} d={`M${x} ${190 - h / 2}C${x} ${-26 + i * 22} ${700 - x} ${-26 + i * 22} ${700 - x} ${190 - h / 2}`} className="thread" />)}
         <path d={LINE} className="thread" />
@@ -19,7 +19,7 @@ export function Dehaze() {
         {[0, 1.1, 2.2, 3.3].map((w) => <circle key={w} r="6" className="pulse"><animateMotion dur="4.4s" begin={`${-w}s`} repeatCount="indefinite" path={LINE} /></circle>)}
         <text x="175" y="368">MiT-B3 encoder</text><text x="525" y="368">Decoder</text><text x="350" y="20" className="small">skip connections</text>
       </svg>
-      <div className="shot"><Still shot="ghats" at={34} /><b>Output</b></div>
+      <div className="shot"><Still at={20} /><b>Output</b></div>
       <figcaption><label><span>Add haze</span><input type="range" min={0} max={100} value={haze} onChange={(e) => setHaze(Number(e.target.value))} /></label><p>An illustration of the idea, on a frame from this site&apos;s film. The haze is painted on, not real model output.</p></figcaption>
     </figure>
   );
