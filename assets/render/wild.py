@@ -228,18 +228,20 @@ class Ride:
             if o.name.split('.')[0] in ('stand', 'sfoot'): o.hide_render = True
         if pup:       # sits across the back seat, looking the way we ride
             o = dog('gsdside', .74, (.50, -.02*side, .915), 0 if side < 0 else math.pi, .34, flip=side < 0); o.parent = s.root; s.pup = o
-        else:         # a bedroll and a dry bag on the rack
-            bag = plain('bag', (.16, .085, .040), .85); pad = plain('pad', (.055, .085, .075), .9)
-            for mt, y0, r_, w_, z_ in ((bag, 0, .115, .50, 1.075), (pad, 0, .07, .56, 1.245)): b_ = tube('bag', np.array([(.90, -w_/2, z_), (.90, 0, z_+.006), (.90, w_/2, z_)]), r_, mt, 40); b_.parent = s.root
+        else:         # a canvas roll bag with a bedroll on top, strapped to the rack
+            bag, pad, belt = plain('bag', (.050, .056, .036), .9), plain('pad', (.33, .27, .19), .95), plain('belt', (.022, .018, .015), .7)
+            for mt, r_, w_, z_ in ((bag, .118, .25, 1.075), (pad, .066, .27, 1.250)):
+                pr = [(0, -w_+.012), (r_*.55, -w_+.004), (r_*.86, -w_+.006), (r_*.98, -w_+.030), (r_, -w_*.5), (r_*1.015, 0), (r_, w_*.5), (r_*.98, w_-.030), (r_*.86, w_-.006), (r_*.55, w_-.004), (0, w_-.012)]; b_ = lathe('bag', pr, mt, 48, 'Y'); X = np.array([v.co for v in b_.data.vertices]); X += X*[1, 0, 1]*(.035*fbm(X[:, 1]*14, np.arctan2(X[:, 0], X[:, 2])*2.2, 4, 7))[:, None]; b_.data.vertices.foreach_set('co', X.astype(np.float32).ravel()); b_.location = (.90, 0, z_); b_.parent = s.root
+                for y_ in (-.13, .13): th = np.linspace(0, 2*np.pi, 40, endpoint=False); q_ = lathe('belt', [(r_*1.02, y_-.014), (r_*1.05, y_-.013), (r_*1.05, y_+.013), (r_*1.02, y_+.014)], belt, 48, 'Y'); q_.location = (.90, 0, z_); q_.parent = s.root
         fuse([s.root, s.st, s.wf, s.wr])
         if NIGHT:
             l = bpy.data.lights.new('beam', 'SPOT'); l.energy = 2200; l.color = (1, .90, .74); l.spot_size = math.radians(56); l.spot_blend = .95; l.shadow_soft_size = .05; o = bpy.data.objects.new('beam', l); bpy.context.collection.objects.link(o); o.location = (-.86, 0, 1.03); o.rotation_euler = Vector((-1, 0, -.055)).to_track_quat('-Z', 'Y').to_euler(); o.parent = s.root
-    def go(s, q, y=1.35):
-        """Put the bike at distance q, y metres to the side of the centre line, leaning into the bend"""
-        d = s.road.dir(q); p = s.road.off(q, y, .045); k = float(np.interp(q, s.road.u, s.road.K)); s.root.location = p; yaw = math.atan2(d[1], d[0])+math.pi; pit = math.asin(d[2]); lean = np.clip(k*9*9/9.8, -.42, .42)
+    def go(s, q, y=1.35, flat=1.):
+        """Put the bike at distance q, y metres to the side of the centre line, leaning into the bend. flat=0 holds it level."""
+        d = s.road.dir(q); p = s.road.off(q, y, .045); k = float(np.interp(q, s.road.u, s.road.K)); s.root.location = p; yaw = math.atan2(d[1], d[0])+math.pi; pit = math.asin(d[2])*flat; lean = np.clip(k*9*9/9.8, -.42, .42)
         s.root.rotation_mode = 'XYZ'; s.root.rotation_euler = (Matrix.Rotation(yaw, 3, 'Z') @ Matrix.Rotation(pit, 3, 'Y') @ Matrix.Rotation(lean, 3, 'X')).to_euler()
         for w, r in ((s.wf, .377), (s.wr, .345)): w.rotation_mode = 'XYZ'; w.rotation_euler = (0, -q/r, 0)
-        s.st.rotation_euler = (0, 0, np.clip(k*.9, -.2, .2)*.5); s.p = p; s.d = d; return p
+        s.st.rotation_euler = (0, 0, np.clip(k*.9, -.2, .2)*.5*flat); s.p = p; s.d = d; return p
 def stand(land, road, name, h, q, y, look, **k):
     """A dog by the road at distance q, y metres to the left, turned towards the point look"""
     p = road.off(q, y); p[2] = float(land.h(np.array([p[0]]), np.array([p[1]]))[0])-.01; f = np.array(look, float)-p; return dog(name, h, p, math.atan2(f[0], -f[1]), **k)
@@ -266,6 +268,25 @@ def green(v=1.):
     """The plants of the wet hills: tufts, flowers, ferns, shrubs and broadleaf trees"""
     A = asset; G = dict(grass=[A('grass_medium_01', f'grass_medium_01_{k}_LOD1', (.0, 1.2, 1.5*v), 2.1) for k in ('large_a', 'large_b', 'mid_a', 'mid_b', 'tall_a', 'tall_b')]+[A('grass_medium_02', f'grass_medium_02_{k}', (.03, 1.25, 1.5*v), 1.35) for k in 'abcd'], bloom=[A('celandine_01', f'celandine_01_{k}_LOD1', None, 1.6) for k in 'abcd'], fern=[A('fern_02', f'fern_02_{k}', None, 1.1) for k in 'abcd'], shrub=[A('shrub_02', f'shrub_02_{k}_LOD1', (.02, 1.15, 1.3*v)) for k in 'abc']+[A('searsia_lucida', f'searsia_lucida_{k}_LOD1', (.02, 1.15, 1.3*v)) for k in 'abcd'], rock=[A('rock_moss_set_01', f'rock_moss_set_01_rock0{i}') for i in range(1, 7)])
     G['tree'] = [A('jacaranda_tree', 'jacaranda_tree_LOD1', (.03, 1.2, 1.25*v)), A('island_tree_01', 'island_tree_01_LOD1', (.03, 1.2, 1.3*v), 2.3), A('island_tree_02', 'island_tree_02_LOD1', (.03, 1.2, 1.3*v), 2.6), A('tree_small_02', 'tree_small_02_LOD1', (.02, 1.2, 1.25*v), 2.4), A('searsia_burchellii', 'searsia_burchellii_large_LOD2', (.03, 1.2, 1.35*v), 2.2)]; return G
+def palms(kind='areca', n=3, seed=1):
+    """Palms built leaf by leaf: slender arecas and leaning coconut palms"""
+    out = []; bk = M('palmbark'); v = bk.obj(); z = bk.n('SeparateXYZ', Vector=v).outputs[2]; ring = bk.ramp(bk.math('FRACT', bk.math('MULTIPLY', z, 5.)), .0, .22); nn = bk.noise(3, 6, .6, v); p = bk.n('BsdfPrincipled', Roughness=.9, Normal=bk.bump(ring, .02)); bk.set(p, 'Base Color', bk.mix(ring, (.05, .045, .032), bk.mix(nn, (.13, .12, .09), (.24, .22, .17)))); bk.surf(air(bk, p.outputs[0], *AIR) if AIR else p.outputs[0])
+    lf = M('palmleaf'); nn = lf.noise(1.3, 4, .6, lf.obj()); c = lf.mix(nn, (.030, .075, .010), (.075, .130, .018)); p = lf.n('BsdfPrincipled', Roughness=.38, Specular_IOR_Level=.5); lf.set(p, 'Base Color', c); sh = lf.n('MixShader', Fac=.38, Shader=p.outputs[0], Shader_001=lf.n('BsdfTranslucent', Color=lf.mix(nn, (.09, .20, .02), (.17, .30, .03))).outputs[0]).outputs[0]; lf.surf(air(lf, sh, *AIR) if AIR else sh)
+    for k in range(n):
+        g = np.random.default_rng(seed*31+k); H = g.uniform(6.5, 9.5) if kind == 'areca' else g.uniform(8, 13); R = .085 if kind == 'areca' else .15; bend = g.uniform(.1, .5) if kind == 'areca' else g.uniform(1., 3.); t = np.linspace(0, 1, 30); a0 = g.uniform(0, 6.28); C = np.c_[np.cos(a0)*bend*t**1.7, np.sin(a0)*bend*t**1.7, H*t]
+        K = [tube('trunk', C, R*(1.25-.45*t+.5*np.exp(-t*14)), bk.m, 12)]
+        if kind == 'areca': K.append(tube('shaft', np.array([C[-1]-[0, 0, .15], C[-1]+[0, 0, .3], C[-1]+[0, 0, .75]]), np.array([.10, .105, .06]), lf.m, 12)); top = C[-1]+[0, 0, .6]
+        else: top = C[-1]
+        V, F = [], []; nf = 11 if kind == 'areca' else 22
+        for i in range(nf):
+            az = i*2.4+g.normal(0, .15); el = g.uniform(.35, 1.25) if kind == 'areca' else 1.25-1.75*(i/nf)+g.normal(0, .08); L = g.uniform(1.7, 2.3) if kind == 'areca' else g.uniform(3., 4.); s = np.linspace(0, 1, 34); drop = (1.1 if kind == 'areca' else 1.25)*s**1.6; an = el-drop; hx = np.cumsum(np.cos(an))*L/34; hz = np.cumsum(np.sin(an))*L/34; d = np.array([np.cos(az), np.sin(az), 0]); sd = np.array([-d[1], d[0], 0]); X = top+hx[:, None]*d+hz[:, None]*np.array([0, 0, 1.]); K.append(tube('rib', X, .016*(1-.8*s), lf.m, 5))
+            for j in range(3, 34):
+                ll = (.62 if kind == 'areca' else .95)*np.sin(np.pi*min(1, .12+.80*s[j]))**.6; w = .050 if kind == 'areca' else .046
+                for q in (-1, 1): tan = np.array([np.cos(az)*np.cos(an[j]), np.sin(az)*np.cos(an[j]), np.sin(an[j])]); o1 = X[j]+(sd*q*.80+tan*.55+[0, 0, .15])*ll*.5; o2 = X[j]+(sd*q*.86+tan*.62+[0, 0, -.42+g.normal(0, .08)])*ll; b = len(V); V += [X[j]-tan*w*.4, X[j]+tan*w*.4, o1+tan*w, o1-tan*w, o2]; F += [(b, b+1, b+2, b+3), (b+3, b+2, b+4)]
+        K.append(mesh('fronds', V, F, lf.m)); base = K[0]
+        with bpy.context.temp_override(active_object=base, object=base, selected_objects=K, selected_editable_objects=K): bpy.ops.object.join()
+        bpy.context.collection.objects.unlink(base); out.append(base)
+    return out
 def chase(road, q, back, side, up, land=None, clear=.8):
     """A camera position given in the rider's own terms: metres behind, metres to the left, metres up"""
     d = road.dir(q); d[2] = 0; d /= np.linalg.norm(d); p = road.at(q)-d*back+np.array([-d[1], d[0], 0])*side+np.array([0, 0, up]); return land.over(p, clear) if land else p

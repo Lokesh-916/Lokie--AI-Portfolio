@@ -1,23 +1,23 @@
 """Shot 6: camp by the lake. By day the ridge stands in the water; by night there is a fire, a lit tent and the whole sky."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wild import *; import wild
+from take import *; import wild
 sc = reset(); g = np.random.default_rng(23); HZ = (.50, .62, .78) if not NIGHT else (.008, .013, .028); HA = (HZ, 80, 3200, .8); wild.AIR = HA; A = asset
 shore = lambda X: 9.5+2.2*np.sin(X/11+.6)+1.1*np.sin(X/4.7)+.0035*X**2
 def hills(X, Y):
     e = Y-shore(X); far = 205+30*fbm(X/90, X*0, 4, 3); near = np.where(e < 0, .05-.035*np.clip(e, -60, 0)*smooth(0, -9, e)-.02*e*smooth(0, -2, e)+.22*fbm(X/7, Y/7, 5, 4)*smooth(-1, -5, e), -.16*np.clip(e, 0, 14)); f = Y-far
     rise = np.where(f > 0, .32*f+34*ridged(X/150+2, Y/150, 6, 8, .46, 1.2)*smooth(0, 160, f), 0)*.55; up = np.where(f > 0, 1., 0)*rise; pk = lambda cx, cy, h, r: h*np.clip(1-np.hypot((X-cx)/r, (Y-cy)/r)*(1+.16*np.sin(np.arctan2(Y-cy, X-cx)*7+cx)), 0, None)**1.1
     mt = (pk(-330, 1000, 250, 560)+pk(300, 1300, 370, 700)+pk(-60, 1750, 470, 800)+pk(-900, 1100, 260, 560)+pk(900, 1050, 250, 520)); return np.where(f > -2, near*(f < 0)+up*.55+mt*smooth(0, 200, f)+(ridged(X/210+7, Y/210+3, 7, 12, .5, 1.3)-1)*46*smooth(60, 400, f)*.6, near)
-land = Land(hills, None)
+road = Road([(4.9, y, float(hills(np.array([4.9]), np.array([y]))[0])) for y in (-95., -75., -55., -38., -24., -12., -4., 4.)], w=1.5); land = Land(hills, road, .2, 2.6, fit=.1); HOME = float(np.interp(-.3, road.P[:, 1], road.u)); tk = Take('camp', road, HOME-222., land, .7)
 m = M('ground'); v = m.obj(); n = m.n('SeparateXYZ', Vector=m.n('NewGeometry').outputs['Normal']).outputs[2]; alt = m.n('SeparateXYZ', Vector=v).outputs[2]; a, ha = layer(m, 'leafy_grass', 2.6); s_, hs_ = layer(m, 'rocks_ground_02', 2.4); r, hr = layer(m, 'aerial_rocks_04', 50., box=True); near = m.ramp(m.n('CameraData').outputs['View Distance'], 40, 150)
 mid = m.noise(.10, 7, .62, v); lo_ = m.noise(.012, 8, .62, v); gr = dye(m, a, (.024, .040, .005), (.070, .088, .013), m.ramp(mid, .35, .65), .22); c = m.mix(m.ramp(m.math('ADD', alt, m.math('MULTIPLY', m.math('SUBTRACT', m.noise(.7, 6, .6, v), .5), .5)), .22, .06), gr, hsv(m, s_, 0, .6, .7)); k = m.math('MULTIPLY', near, m.ramp(m.math('ADD', n, m.math('MULTIPLY', m.math('SUBTRACT', lo_, .5), .6)), .80, .66)); c = m.mix(k, c, dye(m, r, (.060, .056, .052), (.185, .170, .150), lo_, .28))
 sn = m.math('MULTIPLY', m.ramp(m.math('ADD', alt, m.math('MULTIPLY', m.math('SUBTRACT', lo_, .5), 260.)), 205, 290), m.ramp(n, .44, .62)); c = m.mix(sn, c, (.80, .83, .88)); p = m.n('BsdfPrincipled', Roughness=.92, Specular_IOR_Level=.25, Normal=m.bump(m.math('ADD', m.math('MULTIPLY', m.math('ADD', ha, hs_), .05), m.math('MULTIPLY', hr, m.math('MULTIPLY', near, 2.))), 1.)); m.set(p, 'Base Color', c); m.surf(air(m, p.outputs[0], *HA)); GM = m.m
-land.patch((0, 0), 90, 1300, GM); land.patch((0, 900), 2400, 1800, GM, sink=(0, 0, 84))
+land.patch((0, -16), 126, 1700, GM); land.patch((0, 900), 2400, 1800, GM, sink=(0, -16, 118)); TR_ = Road([(3.7, y, float(land.h(np.array([3.7]), np.array([y]))[0])) for y in np.arange(-95, 1.6, 4.)]); TR_.mesh(asphalt('track', line=False, d='forrest_ground_01', val=.38, dust=(.040, .036, .016), haze=HA), w=.95, crown=.0, lift=.02)
 T_ = []
 w = M('lake'); v = w.n('NewGeometry').outputs['Position']; mv = w.t.nodes.new('ShaderNodeValue'); T_.append((mv.outputs[0], 1.1)); mp = w.n('Mapping', vector_type='POINT', Vector=v, Location=w.n('CombineXYZ', X=mv.outputs[0], Y=w.math('MULTIPLY', mv.outputs[0], .5)).outputs[0], Scale=(.6, 1., 1.)).outputs[0]; ds = w.n('CameraData').outputs['View Distance']; wind = w.ramp(w.noise(.022, 3, .5, mp), .46, .64); h = w.math('MULTIPLY', w.math('ADD', w.noise(.9, 3, .5, mp), w.math('MULTIPLY', w.noise(4., 3, .55, mp), w.math('ADD', .08, w.math('MULTIPLY', wind, .3)))), w.ramp(ds, 8, 170, 1., .16)); gl = w.n('BsdfPrincipled', Roughness=w.math('MULTIPLY_ADD', wind, .05, .02), IOR=1.333, Normal=w.bump(h, .028)); w.set(gl, 'Base Color', (.006, .020, .022)); w.surf(gl.outputs[0]); mesh('lake', [(-900, 3, -.12), (900, 3, -.12), (900, 330, -.12), (-900, 330, -.12)], [(0, 1, 2, 3)], w.m, False)
 G = green(.95); pw = np.array([.17, .17, .15, .13, .02, .02, .05, .05, .05, .05]+[.04]*4+[.004]*4); pw /= pw.sum(); TL = [tile(f'tl{i}', G['grass']+G['bloom']+G['fern'], 150, 2.4, S=(.4, .85), seed=80+i, p=pw) for i in range(6)]
-FIRE = np.array([.9, 0.]); X, Y = [q.ravel() for q in np.meshgrid(np.arange(-44, 44, 1.7), np.arange(-30, 14, 1.7))]; X, Y = X+g.uniform(-.5, .5, X.shape), Y+g.uniform(-.5, .5, X.shape); k = (Y-shore(X) < -2.4) & (np.hypot(X-FIRE[0], Y-FIRE[1]) > 2.7) & (np.hypot((X+3.9)/2.5, (Y-1.9)/2.3) > 1); scatter('meadow', np.c_[X, Y, land.h(X, Y)-.02][k], TL, g.uniform(.8, 1.1, k.sum()), seed=5, tilt=.02)
+FIRE = np.array([.9, 0.]); X, Y = [q.ravel() for q in np.meshgrid(np.arange(-44, 44, 1.7), np.arange(-66, 14, 1.7))]; X, Y = X+g.uniform(-.5, .5, X.shape), Y+g.uniform(-.5, .5, X.shape); k = (Y-shore(X) < -2.4) & (np.hypot(X-FIRE[0], Y-FIRE[1]) > 2.7) & (np.hypot((X+3.9)/2.5, (Y-1.9)/2.3) > 1) & ((np.abs(X-3.7) > 1.75) | (Y > 2)); scatter('meadow', np.c_[X, Y, land.h(X, Y)-.02][k], TL, g.uniform(.8, 1.1, k.sum()), seed=5, tilt=.02)
 F = [A('fir_tree_01', f'fir_tree_01_{q}_LOD1', (.0, 1.1, 1.3)) for q in 'abc']+[A('fir_sapling_medium', f'fir_sapling_medium_{q}_LOD1', (.0, 1.1, 1.3)) for q in 'abc']; T = F+G['tree']
-X, Y = g.uniform(-46, 46, 900), g.uniform(-34, 10, 900); k = (Y-shore(X) < -2) & (np.abs(X) > 11.5+.12*np.clip(-Y, 0, 30)) & (g.random(900) < .24) & (Y > -14); scatter('near', np.c_[X, Y, land.h(X, Y)-.2][k], T, g.uniform(.6, 1., k.sum()), seed=6, tilt=.03, idx=g.choice(len(T), k.sum(), p=[.13, .13, .13, .06, .06, .06, .05, .13, .13, .06, .06]))
+X, Y = g.uniform(-46, 46, 2400), g.uniform(-74, 10, 2400); k = (Y-shore(X) < -2) & (np.abs(X) > 11.5+.12*np.clip(-Y, 0, 30)) & (g.random(2400) < np.where(Y > -14, .24, .11)) & (np.abs(X-3) > np.where(Y < -14, 15, 0)); k &= tk.open(np.c_[X, Y], 6., 4.); scatter('near', np.c_[X, Y, land.h(X, Y)-.2][k], T, g.uniform(.6, 1., k.sum()), seed=6, tilt=.03, idx=g.choice(len(T), k.sum(), p=[.13, .13, .13, .06, .06, .06, .05, .13, .13, .06, .06]))
 X, Y = g.uniform(-650, 650, 60000), g.uniform(190, 760, 60000); H = land.h(X, Y); s = 3.; sl = np.hypot(land.h(X+s, Y)-H, land.h(X, Y+s)-H)/s; k = (H > .6) & (H < 190) & (sl < 1.15) & (g.random(60000) < .55); scatter('far', np.c_[X, Y, H-.3][k], T, g.uniform(.6, 1.15, k.sum()), seed=7, idx=g.choice(len(T), k.sum(), p=[.17, .17, .16, .05, .05, .05, .01, .12, .12, .05, .05]))
 X = g.uniform(-40, 40, 500); Y = shore(X)+g.normal(-.6, 1.3, 500); S = .10+g.pareto(2.4, 500).clip(0, 3)*.16; scatter('stones', np.c_[X, Y, land.h(X, Y)-.05*S], G['rock'], S, seed=9, tilt=.4); tick('planted')
 gz = lambda x, y: float(land.h(np.array([float(x)]), np.array([float(y)]))[0])
@@ -48,13 +48,15 @@ def prop(d, n, loc, rz, size=None):
     s = A(d, n); o = bpy.data.objects.new(n, s.data); bpy.context.collection.objects.link(o); o.scale = ((size/max(s.dimensions)) if size else 1.,)*3; o.location = (*loc, gz(*loc)+(loc[2] if len(loc) > 2 else 0)) if len(loc) == 2 else (loc[0], loc[1], gz(loc[0], loc[1])+loc[2]); o.rotation_euler = (0, 0, rz); return o
 prop('folding_wooden_stool', 'folding_wooden_stool', (-.75, .95), .6); prop('dead_tree_trunk', 'dead_tree_trunk', (2.3, 1.9), 2.7, 2.6); prop('wooden_lantern_01', 'wooden_lantern_01', (-2.2, -.35), .5, .36); [prop('wooden_lantern_01', f'wooden_lantern_01_{k}', (-2.2, -.35), .5) for k in ()]; prop('modified_thermos', 'modified_thermos', (-1.15, .35), .5, .30)
 if NIGHT: lamp((-2.2, -.35, gz(-2.2, -.35)+.2), 9, (1., .6, .28), .03)
-root, st, wf, wr = bike(.0 if not NIGHT else .12); fuse([root, st, wf, wr]); root.location = (3.9, .2, gz(3.9, .2)+.02); root.rotation_euler = (math.radians(-9), 0, math.radians(38)); st.rotation_euler = (0, 0, .35)
+rd = Ride(road, .35 if not NIGHT else 1.1, pup=False)
 CAMP = np.array([.2, -9.5, 1.5])
 for n_, h_, x, y, fl_ in (('gsd2', .98, -.45, -1.75, 0), ('golden2', .90, 2.35, -1.25, 0), ('beagle2', .56, 1.55, -2.35, 0), ('indie2', .74, -2.75, -1.55, 0)): stand_ = dog(n_, h_, (x, y, gz(x, y)-.01), math.atan2(CAMP[0]-x, -(CAMP[1]-y)), flip=bool(fl_))
-if NIGHT: night(34, 150, .34, float(opt('rot', 60)), sky=.10, fill=.022)
+if NIGHT: night(34, 150, .6, float(opt('rot', 60)), sky=.10, fill=.022)
 else: hdri(opt('sky', 'qwantani_late_afternoon_puresky'), float(opt('sun', 215)), .8)
 c, cd = eye()
-def fr(t):
+def alive(u):
+    t = (u-187)/48
     for o, k in T_: o.default_value = t*k
-    fl.energy = (260 if NIGHT else 60)*(1+.10*math.sin(t*41)+.07*math.sin(t*67+1)); a = smooth(0, 1, t); pos = np.array([lerp(-1.9, .9, a), lerp(-10.2, -7.6, a), lerp(2.3, 1.6, a)]); shoot(c, cd, pos, (lerp(.1, .2, a), 6, 2.5 if not TALL else 2.2), lerp(24, 26, a) if not TALL else 22, (0, -1.5, .7), 5.6)
-finish(float(opt('exp', .6)) if not NIGHT else 1.5, lamps=('flame',)); tick('ready'); render('camp', 48, fr)
+    fl.energy = (260 if NIGHT else 60)*(1+.10*math.sin(t*41)+.07*math.sin(t*67+1))
+tk.shoot(rd, c, cd, 6.5, alive)
+finish(float(opt('exp', .95)) if not NIGHT else 1.65, lamps=('flame',)); tick('ready'); tk.run()

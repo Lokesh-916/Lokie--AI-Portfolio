@@ -1,6 +1,6 @@
 """Shot 5: the high pass in winter. Ploughed walls of snow, white peaks, a husky who lives here."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wild import *; import wild, land as L_
+from take import *; import wild, land as L_
 sc = reset(); g = np.random.default_rng(14); HZ = (.48, .62, .86) if not NIGHT else (.012, .020, .044); HA = (HZ, 300, 9000, .85); wild.AIR = HA
 road = Road([(-150, 34, -7), (-95, 24, -4), (-45, 6, -1.5), (0, 0, 0), (42, 6, 1.4), (90, 22, 3), (150, 20, 6)])
 def hills(X, Y):
@@ -28,15 +28,13 @@ def frost(o):                                        # snow lying on whatever fa
 [frost(o) for o in F]
 X, Y = g.uniform(-420, 120, 16000), g.uniform(-330, 330, 16000); d = road.near(X, Y)[0]; k = (d > 11) & (fbm(X/70, Y/70, 4, 55) > .06) & (g.random(16000) < .42); P = np.c_[X, Y, land.h(X, Y)-.3][k]; P = P[P[:, 2] < 120]; scatter('firs', P, F, g.uniform(.55, 1.1, len(P)), seed=2, tilt=.03)
 RK = [asset('namaqualand_boulder_05', 'namaqualand_boulder_05_LOD1'), asset('namaqualand_boulder_03', 'namaqualand_boulder_03_LOD1')]; tick('planted')
-rd = Ride(road, .6 if not NIGHT else 2., pup=False); S0, S1 = 172, 146                # looking down the pass
+rd = Ride(road, .6 if not NIGHT else 2., pup=False)                # looking down the pass
 RV = Road([tuple(p) for p in road.P[::-1][::200]]); 
-import types; rd.road = RV; S0, S1 = RV.L-172, RV.L-146
-stand(land, RV, 'husky', 1.04, S0+13, -2.45, RV.off(S0+4, -1.4)); stand(land, RV, 'husky2', .98, S0+29, -2.5, RV.off(S0+18, -1.6))
+import types; rd.road = RV; S0 = RV.L-172; tk = Take('snow', RV, S0-162., land)
+stand(land, RV, 'husky', 1.04, S0+15, -2.45, RV.off(S0+4, -1.4)); stand(land, RV, 'husky2', .98, S0+31, -2.5, RV.off(S0+20, -1.6))
 for y in (3.55, -3.55):                              # striped snow poles
-    for i in range(9): q_ = S0-6+i*9; p = RV.off(q_, y); p[2] += 1.; [lathe('sp', [(0, z0), (.035, z0), (.035, z0+.5), (0, z0+.5)], plain('sp', cc, .5), 14).__setattr__('location', p) for z0, cc in ((0, (.55, .06, .03)), (.5, (.8, .8, .8)), (1., (.55, .06, .03)), (1.5, (.8, .8, .8)))]
+    for i in range(12): q_ = S0-24+i*9; p = RV.off(q_, y); p[2] += 1.; [lathe('sp', [(0, z0), (.035, z0), (.035, z0+.5), (0, z0+.5)], plain('sp', cc, .5), 14).__setattr__('location', p) for z0, cc in ((0, (.55, .06, .03)), (.5, (.8, .8, .8)), (1., (.55, .06, .03)), (1.5, (.8, .8, .8)))]
 if NIGHT: night(34, 122, .6, 120, sky=.06, fill=.025)
 else: hdri('kloofendal_43d_clear_puresky', float(opt('sun', 40)), .5)
-c, cd = eye()
-def fr(t):
-    q = lerp(S0, S1, t); p = rd.go(q, 1.15); a = smooth(0, 1, t); pos = chase(RV, q, lerp(6.4, 5.4, a), lerp(-1.4, -1.9, a), lerp(3., 2.3, a), None); shoot(c, cd, pos, RV.off(q+7, lerp(.4, .2, a), 2.6 if not TALL else 2.3), 25 if not TALL else 24, p, 8)
-finish(float(opt('exp', .1)) if not NIGHT else 1.3); tick('ready'); render('snow', 48, fr)
+c, cd = eye(); tk.shoot(rd, c, cd, 8.)
+finish(float(opt('exp', .1)) if not NIGHT else 1.3); tick('ready'); tk.run()
