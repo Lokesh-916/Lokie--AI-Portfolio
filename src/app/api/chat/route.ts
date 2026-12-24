@@ -3,6 +3,7 @@ import Groq from "groq-sdk";
 import { SYSTEM_PROMPT, CLASSIFIER_PROMPT, OUT_OF_SCOPE_REPLY, FEATURED_PROJECTS } from "./prompt";
 import { isRateLimited } from "./rate-limit";
 import { REPLACE_MARKER } from "@/lib/chat-stream";
+import { OFFERED } from "@/content/suggestions";
 
 interface Message {
   role: string;
@@ -117,7 +118,8 @@ export async function POST(req: Request) {
       return jsonResponse({ error: "The last message must be from the user." }, 400);
     }
 
-    if (!(await isInScope(groq, cleanMessages))) {
+    // A question the site itself offers is always welcome
+    if (!OFFERED.has(cleanMessages[cleanMessages.length - 1].content.trim()) && !(await isInScope(groq, cleanMessages))) {
       return textResponse(OUT_OF_SCOPE_REPLY);
     }
 

@@ -9,6 +9,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Lokie, type Mood } from '@/components/Lokie';
 import { PROJECTS } from '@/content/projects';
+import { SUGGESTIONS } from '@/content/suggestions';
 import { REPLACE_MARKER } from '@/lib/chat-stream';
 import { sendConversationEmailIfNeeded } from '@/lib/chat-utils';
 
@@ -16,12 +17,8 @@ interface Message { role: 'user' | 'assistant'; content: string }
 
 const STORE = 'chat';
 const IDLE_EMAIL_MS = 2 * 60 * 1000;
-const TOPICS = [
-  { icon: Layers, name: 'Projects', ask: ['Which project are you most proud of?', 'How does MR. Video understand a long video?', 'How does Case Diary avoid making things up?', 'What does ProtoFlow do differently?'] },
-  { icon: Briefcase, name: 'Work', ask: ['What do you do at Forage AI?', 'What kind of role are you looking for?', 'What did you learn from your internships?', 'What are you best at?'] },
-  { icon: Sparkle, name: 'Thinking', ask: ['What makes an agent trustworthy?', 'When would you not use an LLM?', 'How do you pick a model?', 'What are you learning now?'] },
-  { icon: Mountain, name: 'Life', ask: ['Why mountains?', 'Which bike, and why?', 'What do you do away from the screen?', 'What would you do if not AI?'] },
-];
+const ICONS = { Projects: Layers, Work: Briefcase, Thinking: Sparkle, Life: Mountain };
+const TOPICS = (Object.keys(SUGGESTIONS) as (keyof typeof SUGGESTIONS)[]).map((name) => ({ name, icon: ICONS[name], ask: SUGGESTIONS[name] as readonly string[] }));
 
 const mentioned = (text: string) => PROJECTS.filter((p) => text.toLowerCase().includes(p.name.toLowerCase())).slice(0, 3);
 
