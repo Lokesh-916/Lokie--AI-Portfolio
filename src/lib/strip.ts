@@ -28,7 +28,7 @@ export class Strip implements Film {
     while (this.loading < 4 && !this.stop.signal.aborted) {
       const i = this.pick(); if (i < 0) return;
       this.asked.add(i); this.loading++;
-      fetch(`${this.base}/${String(i).padStart(3, '0')}.bin`, { signal: this.stop.signal }).then((r) => { if (!r.ok) throw new Error(r.statusText); return r.arrayBuffer(); }).then((b) => { this.files[i] = b; this.work(); }).catch(() => { if (!this.stop.signal.aborted && ++this.missed > 2 && !this.pics.size) this.failed(); /* one missing piece is covered by its neighbour */ }).finally(() => { this.loading--; this.pump(); });
+      fetch(`${this.base}/${String(i).padStart(3, '0')}.bin?v=5`, { signal: this.stop.signal }).then((r) => { if (!r.ok) throw new Error(r.statusText); return r.arrayBuffer(); }).then((b) => { this.files[i] = b; this.work(); }).catch(() => { if (!this.stop.signal.aborted && ++this.missed > 2 && !this.pics.size) this.failed(); /* one missing piece is covered by its neighbour */ }).finally(() => { this.loading--; this.pump(); });
     }
   }
   /** The pieces worth having decoded now, most wanted first */

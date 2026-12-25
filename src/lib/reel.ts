@@ -5,7 +5,7 @@ export interface Film { readonly base: string; readonly n: number; aim(at: numbe
 export class Reel implements Film {
   private files: (Blob | undefined)[]; private asked = new Set<number>(); private pics = new Map<number, ImageBitmap>(); private busy = new Set<number>(); private stop = new AbortController(); private at = 0; private loading = 0;
   constructor(readonly base: string, readonly n: number, private keep: number) { this.files = Array(n); }
-  private url = (i: number) => `${this.base}/${String(i).padStart(3, '0')}.avif?v=4`;
+  private url = (i: number) => `${this.base}/${String(i).padStart(3, '0')}.avif?v=5`;
 
   /** What to fetch next: a loose string of pictures along the whole ride, then everything close by, ahead before behind */
   private pick() {
