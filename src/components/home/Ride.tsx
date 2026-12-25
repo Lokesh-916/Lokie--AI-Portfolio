@@ -3,7 +3,7 @@
 import { Volume2, VolumeX } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { DOGS, FRAMES, METRES, PLACES, SCREENS, STRIP, frameAt, metresAt, type Dog, type Tracks } from '@/content/ride';
+import { DOGS, FRAMES, METRES, PLACES, SCREENS, STRIP, metresAt, type Dog, type Tracks } from '@/content/ride';
 import { calm, clamp, currentTheme, mix, onTheme, smooth } from '@/lib/theme';
 import { Reel, type Film } from '@/lib/reel';
 import { Strip, canStrip } from '@/lib/strip';
@@ -85,7 +85,7 @@ export function Ride({ children }: { children: React.ReactNode }) {
       if (!still) { const k = motes(PLACES[i].id, currentTheme() === 'dark', time, w, h, air, small, clamp(edge / 6)); stage.letters(air, k.n, w, h, dpr, k.ink); }
       const away = clamp((cur - 2.5) / 9); if (title && away < 1) { letters.step(dt, away, time, still); stage.letters(letters.d, letters.count(), w, h, dpr, [1, 1, 1]); }
       // An unseen button follows each dog
-      const at = frameAt(cur) / 2;
+      const at = (cur / METRES) * (STRIP - 1) / 2;
       for (const [id, btn] of buttons) {
         const k = tracks?.[shape][id], v = k?.at[Math.round(at) - k.from]; if (!v) { if (btn.style.visibility !== 'hidden') btn.style.visibility = 'hidden'; continue; }
         const [px, py, ph] = stage.place(now.a, view, v[0], v[1], v[2]), size = clamp((ph * h) / h, 44 / h, 0.8) * h, ok = px > 0 && px < 1 && py > 0.06 && py < 0.97 && ph * h > 22; btn.style.visibility = ok ? 'visible' : 'hidden'; if (ok) { btn.style.width = btn.style.height = `${size.toFixed(0)}px`; btn.style.transform = `translate(${(px * w).toFixed(1)}px,${(py * h).toFixed(1)}px) translate(-50%,-50%)`; }

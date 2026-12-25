@@ -10,12 +10,12 @@ The home page is a short film that you scroll, shot as one unbroken take. A ride
 
 - Next.js 15, React 19, TypeScript and plain CSS, hosted on Vercel
 - The film is one 238 metre ride rendered in Blender Cycles. The scenes are Python scripts in `assets/render`: terrain, roads, the bike, the rider, water and planting. `take.py` holds the single camera path. `queue.sh` renders six lands from that same camera, `join.py` blends each one into the next by distance along the road, and `finish.sh` fills in the frames between and writes AVIF
-- `src/ride` plays it. The scroll position picks a frame and WebGL draws it, blended with its neighbour. The engine sound is synthesised in the browser and follows the scroll speed. Phones get their own upright version
+- `src/ride` plays it. The film is cut into short pieces of video that the graphics chip decodes as you scroll, forwards or backwards, and WebGL draws the current frame. Older browsers get single pictures. The engine sound is synthesised in the browser and follows the scroll speed. Phones get their own upright version
 - Each dog's position is exported from Blender for every frame, so the buttons stay on the dogs
 - The name, the footer sign and the still pictures are made of dots, and move a little all the time
 - Visitors who ask for less motion get still frames
 - Plants, rocks and skies are from [Poly Haven](https://polyhaven.com) (CC0) and technology logos from [Simple Icons](https://simpleicons.org) (CC0)
-- The chat uses `gpt-oss-120b` on Groq, with a backup model, a topic filter and a rate limit
+- Lokie, the dog in the corner, suggests a question for each page and answers on the spot. The chat uses `gpt-oss-120b` on Groq, with a backup model, a topic filter and a rate limit
 
 The film and pictures are © 2026 Lokesh Babu.
 

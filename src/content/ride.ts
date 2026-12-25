@@ -6,7 +6,7 @@ export type PlaceId = (typeof PLACES)[number]['id'];
 export const METRES = 238;
 /** Pictures in the film, as video and as single files */
 export const STRIP = 561;
-export const FRAMES = { wide: 561, tall: 281 } as const;
+export const FRAMES = { wide: 281, tall: 281 } as const;
 /** How many screens of scrolling the ride takes */
 export const SCREENS = 38;
 /** Metres reached after each even share of the scroll. Open country slides by slower than a forest at the same speed, so the scroll covers more of it. */
@@ -30,5 +30,5 @@ export const DOGS: Dog[] = [
   { id: 'beagle3', name: 'Beagle', says: 'followed you all the way' },
   { id: 'golden2', name: 'Golden Retriever', says: 'saved you a seat' },
 ];
-/** Centre x, centre y and height of each dog, as shares of the picture, on every second wide frame from the first one it is seen in */
+/** Centre x, centre y and height of each dog, as shares of the picture, on every second frame of the video from the first one it is seen in */
 export type Tracks = Record<'wide' | 'tall', Record<string, { from: number; at: ([number, number, number] | 0)[] }>>;
