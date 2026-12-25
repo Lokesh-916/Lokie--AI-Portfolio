@@ -22,7 +22,7 @@ def rider():
         J |= {'sh'+n: V3(.02, s*.185, 1.415), 'el'+n: V3(.035, s*.305, 1.145), 'wr'+n: V3(-.02, s*.405, .90), 'fi'+n: V3(-.05, s*.435, .74), 'th'+n: V3(.0, s*.095, .92), 'kn'+n: V3(-.02, s*.135, .505), 'an'+n: V3(.045, s*.165, .085), 'to'+n: V3(-.10, s*.20, .02)}
         l = lambda a, c: np.linalg.norm(J[a+n]-J[c+n]); sh = V3(.246, s*.186, 1.428); th = V3(.235, s*.100, .970); an = V3(.300, s*.185, .335); knee = ik(th, an, l('th', 'kn'), l('kn', 'an'), V3(-1, s*.62, .35))
         leg = (knee-th)/np.linalg.norm(knee-th); lift = V3(-.35, -.25, 1.); lift -= leg*(lift@leg); lift /= np.linalg.norm(lift)
-        wr = V3(-.190, .385, 1.288) if s > 0 else th*.62+knee*.38+lift*.136      # one hand on the throttle, the other resting on the leg
+        wr = V3(-.190, .385, 1.288) if s > 0 else th*.62+knee*.38+lift*.128      # one hand on the throttle, the other resting on the leg
         T |= {'sh'+n: sh, 'el'+n: ik(sh, wr, l('sh', 'el'), l('el', 'wr'), V3(.25, s*.55, -1.) if s > 0 else V3(.75, -.85, .05)), 'wr'+n: wr, 'fi'+n: wr+(V3(-.15, -.01, -.045) if s > 0 else leg*.146-lift*.018), 'th'+n: th, 'kn'+n: knee, 'an'+n: an, 'to'+n: an+V3(-.155, s*.02, -.04)}
         bones += [('ua'+n, 'sh'+n, 'el'+n, 'chest'), ('fa'+n, 'el'+n, 'wr'+n, 'ua'+n), ('ha'+n, 'wr'+n, 'fi'+n, 'fa'+n), ('tg'+n, 'th'+n, 'kn'+n, 'spine'), ('sn'+n, 'kn'+n, 'an'+n, 'tg'+n), ('ft'+n, 'an'+n, 'to'+n, 'sn'+n)]
     A = bpy.data.armatures.new('rig'); r = bpy.data.objects.new('rig', A); bpy.context.collection.objects.link(r); bpy.context.view_layer.objects.active = r; bpy.ops.object.select_all(action='DESELECT'); r.select_set(True); bpy.ops.object.mode_set(mode='EDIT')
@@ -40,6 +40,9 @@ def rider():
         Q += W[:, k:k+1]*((P-J[a]) @ R.T+T[a])
         if n == 'headb': eyes = [(e-J[a]) @ R.T+T[a] for e in EY]
     name = [x[0] for x in bones]; w = lambda *k: W[:, [i for i, n in enumerate(name) if any(n.startswith(q) for q in k)]].sum(1)
+    # turn the resting hand so the palm lies on the leg
+    hw = w('haR'); hq = Q[hw > .9]; ax_ = T['fiR']-T['wrR']; ax_ = ax_/np.linalg.norm(ax_); flat = np.linalg.svd(hq-hq.mean(0), full_matrices=False)[2][2]; flat = flat-ax_*(flat@ax_); flat /= np.linalg.norm(flat); flat *= -np.sign(flat[1]); up_ = lift-ax_*(lift@ax_); up_ /= np.linalg.norm(up_)
+    an_ = math.atan2(np.cross(flat, up_)@ax_, flat@up_)*np.clip(hw*1.15, 0, 1); d_ = Q-T['wrR']; ca, sa = np.cos(an_)[:, None], np.sin(an_)[:, None]; Q = T['wrR']+d_*ca+np.cross(ax_, d_)*sa+(d_@ax_)[:, None]*ax_*(1-ca); print('DBG hand', round(math.degrees(an_.min()), 1), round(math.degrees(an_.max()), 1))
     b.modifiers.clear(); b.parent = None; b.data.vertices.foreach_set('co', Q.astype(np.float32).ravel()); b.data.update(); bpy.data.objects.remove(r)
     N = np.array([v.normal for v in b.data.vertices]); Q -= N*(w('chest', 'ua', 'spine')*.012+w('fa', 'tg')*.005)[:, None]      # a slimmer build
     F = [tuple(p.vertices) for p in b.data.polygons]; bpy.data.objects.remove(b); out = []
@@ -61,7 +64,7 @@ def rider():
     wear('shoes', w('ft'), .013, st, .006, 6, 7, .001)
     # skin: the head and the forearms
     sk = M('skin'); v = sk.obj(); n1 = sk.noise(60, 4, .6, v); n2 = sk.noise(9, 4, .6, v); hq = T['head']; sk.bsdf(Base_Color=sk.mix(sk.ramp(n2, .3, .7), (.280, .130, .066), (.325, .156, .081)), Roughness=.5, Specular_IOR_Level=.4, Subsurface_Weight=.12, Subsurface_Radius=(.012, .005, .003), Subsurface_Scale=1., Normal=sk.bump(n1, .0006))
-    k = (arm > .35) & (fore > .15) & (fore < 1.05); idx = np.full(len(Q), -1); idx[k] = np.arange(k.sum()); o = mesh('skin', Q[k], [tuple(idx[list(f)]) for f in F if all(k[list(f)])], sk.m); subsurf(o, 1); out.append(o)
+    k = ((arm > .35) & (fore > .15) & (fore < 1.05)) | ((w('haR', 'faR') > .5) & (fore > .15)); idx = np.full(len(Q), -1); idx[k] = np.arange(k.sum()); o = mesh('skin', Q[k], [tuple(idx[list(f)]) for f in F if all(k[list(f)])], sk.m); subsurf(o, 1); out.append(o)
     for s, n in ((1, 'L'), (-1, 'R')):
         c = V3(-.275, s*.372, 1.250); a, e = T['wr'+n], T['el'+n]; u = (e-a)/np.linalg.norm(e-a); K = [tube('cuff', np.stack([a+u*x for x in (-.03, .0, .018, .024)]), np.array([.034, .036, .037, .033]), gl, 24)]
         if s > 0:
@@ -69,10 +72,7 @@ def rider():
             for j in range(4):
                 y = c[1]+(j-1.5)*.023; an_ = np.linspace(1.35, -2.4, 16); K += [tube('fing', np.stack([c[0]-.031*np.cos(an_-.35), np.full(16, y), c[2]+.031*np.sin(an_)], 1), np.linspace(.0145, .011, 16), gl, 12)]
             an_ = np.linspace(1.9, 4.6, 12); K += [tube('thumb', np.stack([c[0]-.030*np.cos(an_), np.full(12, c[1]-s*.056), c[2]+.030*np.sin(an_)], 1), .012, gl, 12)]
-        else:     # the open hand lies over the leg, fingers loose
-            fw = T['fi'+n]-a; fw /= np.linalg.norm(fw); sd = np.cross(fw, [0, 0, 1.]); sd /= np.linalg.norm(sd); kn_ = a+fw*.082+V3(0, 0, .004); K += [tube('palm', spline([a+u*.01+sd*x, a+fw*.045+sd*x*1.5+V3(0, 0, .008), kn_+sd*x*1.7], 14), np.linspace(.030, .021, 14), gl, 18) for x in (-.013, .0, .013)]
-            for j in range(4): q = kn_+sd*(j-1.5)*.0225; l_ = (.070, .080, .076, .060)[j]; K.append(tube('fing', spline([q-fw*.01, q+fw*l_*.45+sd*(j-1.5)*.003+V3(0, 0, .002), q+fw*l_*.85+sd*(j-1.5)*.005+V3(0, 0, -.016), q+fw*l_*1.02+sd*(j-1.5)*.005+V3(0, 0, -.036)], 16), np.linspace(.0140, .0105, 16), gl, 12))
-            q = a+fw*.03; inn = sd*(1 if sd[1] > 0 else -1); K.append(tube('thumb', spline([q+inn*.02, q+fw*.03+inn*.046+V3(0, 0, -.004), q+fw*.062+inn*.060+V3(0, 0, -.022)], 12), np.linspace(.0150, .0110, 12), gl, 12))
+        else: K = []      # the other hand is bare and rests on the leg
         # the sleeve rolled twice, just under the elbow
         for t_, r_ in ((.24, .060), (.30, .061), (.345, .057)): q = e-(e-a)*t_; r1, r2 = np.cross(u, [0, 0, 1.]), None; r1 /= np.linalg.norm(r1); r2 = np.cross(u, r1); th = np.linspace(0, 2*np.pi, 40, endpoint=False); K.append(tube('roll', q+r_*.88*(np.cos(th)[:, None]*r1+np.sin(th)[:, None]*r2)+u*(.006*np.sin(3*th+t_*9))[:, None], .0125, sh, 12, True))
         if s < 0:     # the watch
