@@ -56,7 +56,7 @@ def rider():
         X = np.array([v.co for v in o.data.vertices]); Nn = np.array([v.normal for v in o.data.vertices]); jt = np.array([T[q] for q in T if q[:2] in ('el', 'kn', 'th') or q == 'mid']); d = np.min(np.linalg.norm(X[:, None]-jt[None], axis=2), 1)
         c = 1-np.abs(fbm(X[:, 0]*freq+X[:, 2]*4, X[:, 2]*freq*1.5+X[:, 1]*freq, 3, seed)*2.2); X += Nn*(amp*(c-.6)*(.35+1.3*np.exp(-(d/.13)**2)))[:, None]
         o.data.vertices.foreach_set('co', X.astype(np.float32).ravel()); o.data.polygons.foreach_set('use_smooth', np.ones(len(o.data.polygons), bool)); o.data.update(); o.data.materials.clear(); o.data.materials.append(mat); out.append(o); return o
-    sh = cloth('shirt', (.082, .078, .042), (.122, .114, .064), 1.2, .008, .88); pt = cloth('trousers', (.026, .020, .016), (.046, .036, .029), .8); gl = cloth('glove', (.030, .024, .020), (.050, .041, .034), 2., .003); st = cloth('shoe', (.20, .18, .155), (.30, .275, .24), 2., .003); wh = plain('sole', (.62, .60, .55), .7); dk = plain('hdark', (.02, .02, .022), .45); hr = plain('hair', (.012, .009, .008), .55, Specular_IOR_Level=.6)
+    sh = cloth('shirt', (.082, .078, .042), (.122, .114, .064), 1.2, .008, .88); pt = cloth('trousers', (.026, .020, .016), (.046, .036, .029), .8); gl = cloth('glove', (.115, .112, .100), (.165, .160, .142), 2., .003); st = cloth('shoe', (.20, .18, .155), (.30, .275, .24), 2., .003); wh = plain('sole', (.62, .60, .55), .7); dk = plain('hdark', (.02, .02, .022), .45); hr = plain('hair', (.012, .009, .008), .55, Specular_IOR_Level=.6)
     along = lambda a, c: ((Q-T[a])@(T[c]-T[a]))/((T[c]-T[a])@(T[c]-T[a]))
     fL, fR = along('elL', 'wrL'), along('elR', 'wrR'); fore = np.where(Q[:, 1] > 0, fL, fR); torso = w('chest', 'ua', 'spine'); arm = w('fa')
     collar = w('neckb', 'headb'); low = smooth(.95, .97, Q[:, 2])
@@ -64,7 +64,8 @@ def rider():
     wear('shoes', w('ft'), .013, st, .006, 6, 7, .001)
     # skin: the head and the forearms
     sk = M('skin'); v = sk.obj(); n1 = sk.noise(60, 4, .6, v); n2 = sk.noise(9, 4, .6, v); hq = T['head']; sk.bsdf(Base_Color=sk.mix(sk.ramp(n2, .3, .7), (.280, .130, .066), (.325, .156, .081)), Roughness=.5, Specular_IOR_Level=.4, Subsurface_Weight=.12, Subsurface_Radius=(.012, .005, .003), Subsurface_Scale=1., Normal=sk.bump(n1, .0006))
-    k = ((arm > .35) & (fore > .15) & (fore < 1.05)) | ((w('haR', 'faR') > .5) & (fore > .15)); idx = np.full(len(Q), -1); idx[k] = np.arange(k.sum()); o = mesh('skin', Q[k], [tuple(idx[list(f)]) for f in F if all(k[list(f)])], sk.m); subsurf(o, 1); out.append(o)
+    k = ((arm > .35) & (fore > .15) & (fore < 1.05)) | ((w('haR', 'faR') > .5) & (fore > .15) & (w('haR') < .6)); idx = np.full(len(Q), -1); idx[k] = np.arange(k.sum()); o = mesh('skin', Q[k], [tuple(idx[list(f)]) for f in F if all(k[list(f)])], sk.m); subsurf(o, 1); out.append(o)
+    k = w('haR') > .45; idx = np.full(len(Q), -1); idx[k] = np.arange(k.sum()); o = mesh('glove', Q[k]+N[k]*.0032, [tuple(idx[list(f)]) for f in F if all(k[list(f)])], gl); subsurf(o, 1); out.append(o)
     for s, n in ((1, 'L'), (-1, 'R')):
         c = V3(-.275, s*.372, 1.250); a, e = T['wr'+n], T['el'+n]; u = (e-a)/np.linalg.norm(e-a); K = [tube('cuff', np.stack([a+u*x for x in (-.03, .0, .018, .024)]), np.array([.034, .036, .037, .033]), gl, 24)]
         if s > 0:
@@ -72,7 +73,6 @@ def rider():
             for j in range(4):
                 y = c[1]+(j-1.5)*.023; an_ = np.linspace(1.35, -2.4, 16); K += [tube('fing', np.stack([c[0]-.031*np.cos(an_-.35), np.full(16, y), c[2]+.031*np.sin(an_)], 1), np.linspace(.0145, .011, 16), gl, 12)]
             an_ = np.linspace(1.9, 4.6, 12); K += [tube('thumb', np.stack([c[0]-.030*np.cos(an_), np.full(12, c[1]-s*.056), c[2]+.030*np.sin(an_)], 1), .012, gl, 12)]
-        else: K = []      # the other hand is bare and rests on the leg
         # the sleeve rolled twice, just under the elbow
         for t_, r_ in ((.24, .060), (.30, .061), (.345, .057)): q = e-(e-a)*t_; r1, r2 = np.cross(u, [0, 0, 1.]), None; r1 /= np.linalg.norm(r1); r2 = np.cross(u, r1); th = np.linspace(0, 2*np.pi, 40, endpoint=False); K.append(tube('roll', q+r_*.88*(np.cos(th)[:, None]*r1+np.sin(th)[:, None]*r2)+u*(.006*np.sin(3*th+t_*9))[:, None], .0125, sh, 12, True))
         if s < 0:     # the watch
@@ -96,8 +96,8 @@ def rider():
     o = mesh('chest', np.array([on(a*wd(b_), zt-dp*b_, .0025+.007*(1-b_)**4) for a, b_ in zip(U.ravel(), Vv.ravel())]), gridfaces(15, 15), sk.m); subsurf(o, 1); out.append(o)
     for q in (1, -1): L_ = np.array([on(q*(wd(t)+.004), zt-dp*t, .004+.007*(1-t)**4) for t in np.linspace(0, 1, 16)]); out.append(tube('placket', spline(L_, 30), .0065, sh, 10))
     for z in (1.31, 1.22, 1.13): c = on(0, z+.02, .002); out.append(cyl('button', c, c-V3(.003, 0, 0), .0055, plain('button', (.10, .07, .045), .5), 16))
-    from face import head
-    H = head(T, Q, w, F, eyes); pv = T['neck']; hd = bpy.data.objects.new('headg', None); bpy.context.collection.objects.link(hd); hd.location = pv; hd.scale = (1.09,)*3
+    from helmet import helmet
+    H = helmet(T, Q, w, F, eyes, sk.m); pv = T['neck']; hd = bpy.data.objects.new('headg', None); bpy.context.collection.objects.link(hd); hd.location = pv; hd.scale = (1.,)*3
     for o in H: o.parent = hd; o.matrix_parent_inverse = Matrix.Translation(-Vector(pv))
     return parent(out+[hd], 'rider')
 def ball(c, r, n=24):
