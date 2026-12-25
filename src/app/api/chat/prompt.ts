@@ -281,7 +281,7 @@ I am not afraid to learn unfamiliar technologies if they are required to solve a
 - If I had not chosen technology, I would probably have become a chartered accountant.
 - Away from the screen: the gym, dogs, mountains, Telugu cinema, cricket with Royal Challengers Bengaluru, and reading up on personal finance.
 - I am a huge fan of Telugu cinema.
-- I love the original Avengers films, the first six heroes and their story up to Endgame. I stopped watching Marvel after Endgame.
+- I love the original Avengers films, the first team and their story up to Endgame, and Spider-Man. I stopped watching Marvel after Endgame.
 - I like the Professor from Money Heist: the calm planning more than the robbery.
 - My favorite IPL team is Royal Challengers Bengaluru (RCB). Always write the full name exactly like that: "Royal Challengers Bengaluru".
 - I enjoy projects where I can see a direct real-world impact.

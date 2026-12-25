@@ -18,8 +18,9 @@ def viewpoint(road, u, off, y=SIDE):
     """Bike position, camera position and what it looks at, for one moment of the ride"""
     az, r, up, f, l, z, lens = lensing(u); q = ridden(u)+off; d, lf = frame_of(road, q); p = road.off(q, y, .045); a = math.radians(az); return p, p-d*r*math.cos(a)+lf*r*math.sin(a)+[0, 0, up], p+d*f+lf*l+[0, 0, z], lens, d, lf
 def gaze(u):
-    """The rider looks a little towards the camera as it swings round, and up the road otherwise"""
-    a = math.radians(lensing(u)[0]); return (0, math.radians(1.5*math.sin(u*.21)), math.radians(40*math.sin(a)*max(0., .5-.5*math.cos(a))**.35+2.5*math.sin(u*.13)))
+    """The rider looks a little towards the camera as it swings round, across at the waterfall as it passes, and slightly up at the peaks in Ladakh"""
+    a = math.radians(lensing(u)[0]); fall = float(smooth(79, 89, u)*smooth(110, 101, u)); peak = float(smooth(112, 122, u)*smooth(170, 158, u)); cam = 40*math.sin(a)*max(0., .5-.5*math.cos(a))**.35*float(smooth(80, 71, u)+smooth(108, 116, u))
+    return (0, math.radians(1.5*math.sin(u*.21)+7*fall+9*peak), math.radians(cam+50*fall+2.5*math.sin(u*.13)))
 def follow(s, pos, p):
     """A soft light that stays between the camera and the rider and touches nothing else, so the face never drops into black"""
     if not hasattr(s, 'key'):

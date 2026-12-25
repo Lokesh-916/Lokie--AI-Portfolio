@@ -42,7 +42,7 @@ export default function About() {
           <article><Still at={67} dots /><div><h3>Every dog is a good dog</h3><p>I brake for all of them.</p></div></article>
           <article className="solid money"><h3>Money that works while I sleep</h3><p>I spend a lot of time on personal finance: how money grows, how income can keep arriving without you, and how early that can buy freedom.</p><svg viewBox="0 0 300 90" aria-hidden="true"><path d="M4 84C90 80 170 70 296 6" pathLength={1} /></svg></article>
           <article className="solid lift"><h3>The gym</h3><p>The other place I build something.</p><svg viewBox="0 0 220 80" aria-hidden="true"><g><rect x="8" y="14" width="18" height="52" rx="6" /><rect x="30" y="4" width="18" height="72" rx="6" /><rect x="48" y="35" width="124" height="10" /><rect x="172" y="4" width="18" height="72" rx="6" /><rect x="194" y="14" width="18" height="52" rx="6" /></g></svg></article>
-          <article className="solid side six"><div><h3>The original Avengers</h3><p>The first six will always be my team. I watched all the way to Endgame, and that is where I stopped. Loved it 3000.</p></div><Six /></article>
+          <article className="solid side six"><div><h3>The original Avengers</h3><p>The first team, with Spider-Man in it, will always be mine. I watched all the way to Endgame, and that is where I stopped. Loved it 3000.</p></div><Six /></article>
           <article className="solid plan"><div><h3>The Professor <br />from Money Heist</h3><p>My favourite mind on screen. Every move is thought through before the first door opens, and there is a plan for when the plan fails.</p></div><Heist /></article>
         </div>
       </section>
