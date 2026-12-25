@@ -307,20 +307,21 @@
 .btn.glass { background: #fff; color: #0d1a15; }
 .head .btn, .ride .btn:not(.glass) { background: var(--hot); color: var(--on-hot); } .ride .btn::before { background: #0d1a15; } @media (hover: hover) { .ride .btn:hover { color: #fff; } }
 
-/* ---------- the loader: a small mountain road builds itself, then breaks into dots ---------- */
+/* ---------- the loader: the name, then a window onto the film that opens into the page ---------- */
 .loader { display: none; }
-@property --hole { syntax: '<length>'; inherits: false; initial-value: 0px; }
 html.loading { overflow: hidden; }
-html.loading .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--bg); overflow: hidden; mask-image: radial-gradient(circle, transparent var(--hole), #000 calc(var(--hole) + 1px)); mask-size: 34px 34px; mask-position: center; animation: holes 620ms 1730ms cubic-bezier(0.5, 0, 0.8, 0.6) both; }
-@keyframes holes { to { --hole: 25px; } }
-.diorama { position: relative; width: min(1040px, 96vw, 125svh); aspect-ratio: 1.75; }
-.diorama img { position: absolute; bottom: 13%; height: auto; transform-origin: 50% 100%; animation: rise 620ms var(--flow) both; }
-.diorama .peak { width: 52%; left: 23%; bottom: 15%; } .diorama .falls { width: 42%; left: 0; animation-delay: 130ms; } .diorama .trees { width: 44%; right: 0; animation-delay: 240ms; }
-@keyframes rise { from { opacity: 0; transform: translateY(18%) scale(0.72, 0.4); } 60% { opacity: 1; } }
-.diorama .tarmac { position: absolute; left: -100vw; right: -100vw; bottom: 9%; height: 5.5%; background: #39424a linear-gradient(#fff, #fff) 0 50% / 0 0; animation: roll 700ms 200ms var(--swing) both; } .diorama .tarmac::after { content: ''; position: absolute; inset: 44% 0; background: repeating-linear-gradient(90deg, #fff 0 34px, transparent 34px 68px); animation: dash 380ms linear infinite; }
-@keyframes roll { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } } @keyframes dash { to { transform: translateX(-68px); } }
-.diorama .bike { width: 31%; left: 34%; bottom: 8.5%; animation: drive 1000ms 420ms cubic-bezier(0.16, 0.9, 0.3, 1) both; } .diorama .dog { width: 12%; left: 60%; bottom: 11%; animation: rise 460ms 1000ms var(--swing) both; }
-@keyframes drive { from { transform: translateX(-60vw) rotate(-3deg); } 70% { transform: translateX(3%) rotate(1.5deg); } to { transform: none; } }
+html.loading .loader { position: fixed; inset: 0; z-index: 100; display: block; background: var(--bg); color: var(--ink); overflow: hidden; animation: l-out 380ms 1960ms linear both; }
+@keyframes l-out { to { opacity: 0; } }
+.l-name { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 0.24em; max-width: none; margin: 0; font-family: var(--font-display); font-weight: 800; font-variation-settings: 'wdth' 100; font-size: 12.6vw; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
+.l-name span { display: flex; overflow: hidden; padding: 0.06em 0.03em 0.1em; }
+.l-name i { font-style: normal; animation: l-rise 720ms calc(var(--i) * 32ms) var(--flow) both, l-leave 420ms calc(1520ms + var(--i) * 16ms) cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+@keyframes l-rise { from { transform: translateY(118%); } to { transform: none; } } @keyframes l-leave { to { transform: translateY(-122%); } }
+.l-window { position: absolute; inset: 0; background: var(--deep); color: #fff; clip-path: inset(50% 50% 50% 50%); animation: l-line 420ms 420ms var(--flow) forwards, l-open 900ms 820ms cubic-bezier(0.76, 0, 0.18, 1) forwards; }
+@keyframes l-line { from { clip-path: inset(49.7% 50% 49.7% 50% round 4px); } to { clip-path: inset(49.7% 24% 49.7% 24% round 4px); } }
+@keyframes l-open { from { clip-path: inset(49.7% 24% 49.7% 24% round 4px); } 45% { clip-path: inset(33% 24% 33% 24% round 32px); } to { clip-path: inset(0 0 0 0 round 0px); } }
+.l-window picture { position: absolute; inset: 0; } .l-window img { width: 100%; height: 100%; object-fit: cover; animation: l-pull 1500ms 420ms var(--flow) both; }
+@keyframes l-pull { from { transform: scale(1.35); } to { transform: scale(1.045); } }
+@media (orientation: portrait) { .l-name { flex-direction: column; gap: 0; font-size: 24vw; line-height: 0.92; } }
 
 /* ---------- the ride ---------- */
 .ride { position: relative; color: #fff; }
