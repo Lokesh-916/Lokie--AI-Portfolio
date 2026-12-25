@@ -23,11 +23,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
-// Runs before the first paint, so neither the theme nor the loader can flash.
+// Light unless the visitor has picked dark. Runs before the first paint, so neither the theme nor the loader can flash.
 // sessionStorage lasts until the tab is closed, which is exactly how often the loader should play.
 const LOADER_MS = 2350;
 const gate = `(function(d){try{var t=localStorage.getItem('theme')}catch(e){}
-d.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+d.dataset.theme=t==='dark'?'dark':'light';
 try{if(!sessionStorage.getItem('seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('loading');setTimeout(function(){d.classList.remove('loading')},${LOADER_MS})}sessionStorage.setItem('seen','1')}catch(e){}})(document.documentElement)`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
