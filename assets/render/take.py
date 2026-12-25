@@ -7,8 +7,8 @@ STEP, COUNT = .85, 281                                     # metres between rend
 NAMES = ('ghats', 'forest', 'falls', 'ladakh', 'snow', 'camp'); SEAM = (40., 78., 110., 162., 198.); REACH = 11.; SIDE = 1.2; STOP = (206., 32.)
 def ridden(u): x = np.clip(u-STOP[0], 0, STOP[1]); return min(u, STOP[0])+x-x*x/(2*STOP[1])      # the bike slows down into the camp
 #        u    angle dist  up   aim: ahead left up  lens   (angle 0 is behind the bike, 90 its left side, 180 in front, 270 its right)
-KEYS = [(-30, 26, 8.6, 2.5, 7.0, 0., 2.2, 26), (4, 26, 8.6, 2.5, 7.0, 0., 2.2, 26), (24, 29, 7.4, 2.0, 5.6, 0., 2.0, 26), (38, 42, 6.4, 1.6, 4.0, 0., 1.7, 26), (49, 88, 5.2, 1.35, 1.0, 0., 1.35, 26),
-        (59, 148, 6.2, 1.25, 0., -.5, 1.5, 26), (69, 184, 6.4, 1.35, 0., -.6, 1.6, 26), (78, 214, 6.0, 1.3, 0., -.2, 1.6, 25), (86, 252, 7.8, 1.1, 0., .8, 2.6, 24), (95, 270, 9.4, 1.0, 0., 1., 3.3, 23), (104, 291, 8.6, 1.2, 1.6, .6, 2.7, 24),
+KEYS = [(-30, 26, 8.6, 2.5, 7.0, 0., 2.2, 26), (4, 26, 8.6, 2.5, 7.0, 0., 2.2, 26), (24, 29, 7.4, 2.0, 5.6, 0., 2.0, 26), (38, 42, 6.4, 1.6, 4.0, 0., 1.7, 26), (49, 88, 4.9, 1.35, 1.0, 0., 1.35, 26),
+        (59, 148, 5.0, 1.25, 0., -.5, 1.5, 26), (69, 184, 4.9, 1.35, 0., -.6, 1.6, 26), (78, 214, 5.2, 1.3, 0., -.2, 1.6, 25), (86, 252, 7.8, 1.1, 0., .8, 2.6, 24), (95, 270, 9.4, 1.0, 0., 1., 3.3, 23), (104, 291, 8.6, 1.2, 1.6, .6, 2.7, 24),
         (112, 330, 7.0, 1.5, 5.0, .8, 2.2, 25), (120, 366, 6.6, 1.7, 7.0, 1.3, 2.7, 25), (130, 376, 6.8, 1.7, 7.0, 1.4, 2.8, 25), (152, 376, 6.0, 1.5, 7.0, .9, 2.8, 25), (162, 366, 5.6, 1.25, 7.0, 0., 2.4, 25), (172, 346, 5.4, 1.1, 6.0, -.6, 2.0, 25),
         (182, 341, 7.0, 2.7, 7.0, -.8, 2.2, 25), (190, 350, 8.6, 4.4, 8.0, -.4, 1.6, 25), (199, 362, 8.8, 4.1, 9.0, .2, 1.5, 25), (211, 373, 8.4, 2.6, 8.0, 2.0, 2.0, 25), (224, 381, 7.8, 1.7, 6.3, 3.5, 2.4, 25), (270, 384, 5.6, 1.4, 6.3, 3.5, 2.4, 27)]
 _K = np.array(KEYS, float); _u = np.arange(-30, 270, .25); _g = np.exp(-(np.arange(-80, 81)*.25/4.)**2/2); _g /= _g.sum(); PATH = np.stack([np.convolve(np.pad(np.interp(_u, _K[:, 0], _K[:, i]), 80, 'edge'), _g, 'valid') for i in range(1, 8)], 1)
@@ -17,6 +17,15 @@ def frame_of(road, q): d = road.dir(q); d[2] = 0; d /= np.linalg.norm(d); return
 def viewpoint(road, u, off, y=SIDE):
     """Bike position, camera position and what it looks at, for one moment of the ride"""
     az, r, up, f, l, z, lens = lensing(u); q = ridden(u)+off; d, lf = frame_of(road, q); p = road.off(q, y, .045); a = math.radians(az); return p, p-d*r*math.cos(a)+lf*r*math.sin(a)+[0, 0, up], p+d*f+lf*l+[0, 0, z], lens, d, lf
+def gaze(u):
+    """The rider looks a little towards the camera as it swings round, and up the road otherwise"""
+    a = math.radians(lensing(u)[0]); return (0, math.radians(1.5*math.sin(u*.21)), math.radians(40*math.sin(a)*max(0., .5-.5*math.cos(a))**.35+2.5*math.sin(u*.13)))
+def follow(s, pos, p):
+    """A soft light that stays between the camera and the rider and touches nothing else, so the face never drops into black"""
+    if not hasattr(s, 'key'):
+        l = bpy.data.lights.new('key', 'AREA'); l.shape = 'DISK'; l.size = 1.6; l.energy = 7 if NIGHT else 30; l.color = (.86, .92, 1.) if NIGHT else (1., .95, .87); s.key = o = bpy.data.objects.new('key', l); bpy.context.collection.objects.link(o); o.visible_glossy = False
+        c = bpy.data.collections.new('lit'); up = lambda q: q is not None and (q == s.rd.root or up(q.parent)); [c.objects.link(q) for q in bpy.data.objects if q.type in ('MESH', 'CURVES') and up(q)]; o.light_linking.receiver_collection = c
+    d = np.array(pos)-p; d[2] = 0; d /= np.linalg.norm(d); s.key.location = p+d*2.3+[0, 0, 2.7]; aim(s.key, p+[0, 0, 1.45])
 class Take:
     def __init__(s, name, road, off, land, exp_clear=.55):
         s.i = NAMES.index(name); s.name, s.road, s.off, s.land = name, road, off, land; s.a = SEAM[s.i-1]-REACH if s.i else -99; s.b = SEAM[s.i]+REACH if s.i < 5 else 999
@@ -29,7 +38,7 @@ class Take:
     def shoot(s, rd, c, cd, f=6.5, extra=None):
         s.rd, s.c, s.cd, s.f, s.extra = rd, c, cd, f, extra
     def pose(s, i):
-        u = i*STEP; g = ridden(u); near = min([abs(g-x) for x in SEAM]); p, pos, at, lens, d, lf = viewpoint(s.road, u, s.off); s.rd.go(g+s.off, SIDE, float(smooth(5, 16, near))); s.rd.root.location = p
+        u = i*STEP; g = ridden(u); near = min([abs(g-x) for x in SEAM]); p, pos, at, lens, d, lf = viewpoint(s.road, u, s.off); s.rd.go(g+s.off, SIDE, float(smooth(5, 16, near))); s.rd.root.location = p; bpy.data.objects['headg'].rotation_euler = gaze(u); follow(s, pos, p)
         if s.land is not None: h = float(s.land.h(np.array([pos[0]]), np.array([pos[1]]))[0]); k = h+s.clear-pos[2]; pos[2] += .5*(k+math.sqrt(k*k+.02)) if k > -.6 else 0.
         if s.extra: s.extra(u)
         if TALL: at = np.array([*(p*.72+at*.28)[:2], p[2]+(at[2]-p[2])*.75+.55]); lens *= .92

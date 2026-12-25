@@ -1,8 +1,11 @@
-/** Keeps the small encoded files in memory and only a few decoded pictures around the current one, so phones do not run out. */
-export class Reel {
+/** A strip of pictures along the ride, however it is stored */
+export interface Film { readonly base: string; readonly n: number; aim(at: number, dir: number): void; exact(i: number): ImageBitmap | undefined; near(at: number, within?: number): ImageBitmap | undefined; drop(): void }
+
+/** For browsers that cannot decode the film as video: one file for every picture. Keeps the small encoded files in memory and only a few decoded pictures around the current one, so phones do not run out. */
+export class Reel implements Film {
   private files: (Blob | undefined)[]; private asked = new Set<number>(); private pics = new Map<number, ImageBitmap>(); private busy = new Set<number>(); private stop = new AbortController(); private at = 0; private loading = 0;
   constructor(readonly base: string, readonly n: number, private keep: number) { this.files = Array(n); }
-  private url = (i: number) => `${this.base}/${String(i).padStart(3, '0')}.avif?v=2`;
+  private url = (i: number) => `${this.base}/${String(i).padStart(3, '0')}.avif?v=3`;
 
   /** What to fetch next: a loose string of pictures along the whole ride, then everything close by, ahead before behind */
   private pick() {

@@ -4,10 +4,14 @@ export const PLACES = [
 ] as const;
 export type PlaceId = (typeof PLACES)[number]['id'];
 export const METRES = 238;
-/** Pictures in the film, for wide and tall screens */
+/** Pictures in the film, as video and as single files */
+export const STRIP = 561;
 export const FRAMES = { wide: 561, tall: 281 } as const;
 /** How many screens of scrolling the ride takes */
 export const SCREENS = 38;
+/** Metres reached after each even share of the scroll. Open country slides by slower than a forest at the same speed, so the scroll covers more of it. */
+const PACE = [0, 10.4, 20.6, 30.1, 38.8, 46.7, 54.3, 62, 69.9, 78, 86.4, 94.9, 103.8, 113.7, 125.6, 140, 152.8, 163.6, 173.5, 182.9, 192.3, 202, 212.2, 223.3, 238];
+export const metresAt = (share: number) => { const x = Math.min(1, Math.max(0, share)) * (PACE.length - 1), i = Math.min(PACE.length - 2, Math.floor(x)); return PACE[i] + (PACE[i + 1] - PACE[i]) * (x - i); };
 /** The picture taken at a point of the ride */
 export const frameAt = (metres: number, shape: keyof typeof FRAMES = 'wide') => (metres / METRES) * (FRAMES[shape] - 1);
 

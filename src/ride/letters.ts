@@ -6,7 +6,7 @@ export function openLetters(phone: boolean) {
     d, mouse, count: () => n,
     /** Finds a dot for every spot of ink in the words, on a tilted grid like a printing screen. Dots on an edge are smaller, by how much ink they cover */
     lay(lines: string[], W: number, H: number, box: { x: number; y: number; size: number; right?: boolean }) {
-      w = W; h = H; const { size } = box, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true })!, face = getComputedStyle(document.documentElement).getPropertyValue('--font-display') || 'sans-serif';
+      if (W < 1 || !box.size) return; w = W; h = H; const { size } = box, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true })!, face = getComputedStyle(document.documentElement).getPropertyValue('--font-display') || 'sans-serif';
       const ink = () => { g.font = `800 ${size}px ${face}`; g.letterSpacing = `${-size * 0.02}px`; }; ink(); c.width = Math.ceil(Math.max(...lines.map((l) => g.measureText(l).width)) + size * 0.1); c.height = Math.ceil(size * (0.92 * lines.length + 0.25)); ink(); lines.forEach((l, i) => g.fillText(l, 0, size * (0.82 + i * 0.92)));
       const px = g.getImageData(0, 0, c.width, c.height).data; let list: number[][] = [], step = Math.max(phone ? 2.3 : 3.1, size / 52);
       for (;;) {

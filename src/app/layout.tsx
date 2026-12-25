@@ -4,6 +4,7 @@ import { Glide } from '@/components/Glide';
 import { Anybody, Hanken_Grotesk } from 'next/font/google';
 import { Loader } from '@/components/Loader';
 import { Nav } from '@/components/Nav';
+import { Sidekick } from '@/components/Sidekick';
 import { SITE_URL } from '@/content/site';
 import './globals.css';
 
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <Glide />
         <main>{children}</main>
+        <Sidekick />
         <Analytics />
       </body>
     </html>

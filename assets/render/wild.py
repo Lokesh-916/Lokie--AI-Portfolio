@@ -233,7 +233,7 @@ class Ride:
             for mt, r_, w_, z_ in ((bag, .118, .25, 1.075), (pad, .066, .27, 1.250)):
                 pr = [(0, -w_+.012), (r_*.55, -w_+.004), (r_*.86, -w_+.006), (r_*.98, -w_+.030), (r_, -w_*.5), (r_*1.015, 0), (r_, w_*.5), (r_*.98, w_-.030), (r_*.86, w_-.006), (r_*.55, w_-.004), (0, w_-.012)]; b_ = lathe('bag', pr, mt, 48, 'Y'); X = np.array([v.co for v in b_.data.vertices]); X += X*[1, 0, 1]*(.035*fbm(X[:, 1]*14, np.arctan2(X[:, 0], X[:, 2])*2.2, 4, 7))[:, None]; b_.data.vertices.foreach_set('co', X.astype(np.float32).ravel()); b_.location = (.90, 0, z_); b_.parent = s.root
                 for y_ in (-.13, .13): th = np.linspace(0, 2*np.pi, 40, endpoint=False); q_ = lathe('belt', [(r_*1.02, y_-.014), (r_*1.05, y_-.013), (r_*1.05, y_+.013), (r_*1.02, y_+.014)], belt, 48, 'Y'); q_.location = (.90, 0, z_); q_.parent = s.root
-        fuse([s.root, s.st, s.wf, s.wr])
+        fuse([s.root, s.st, s.wf, s.wr, bpy.data.objects['headg']])
         if NIGHT:
             l = bpy.data.lights.new('beam', 'SPOT'); l.energy = 2200; l.color = (1, .90, .74); l.spot_size = math.radians(56); l.spot_blend = .95; l.shadow_soft_size = .05; o = bpy.data.objects.new('beam', l); bpy.context.collection.objects.link(o); o.location = (-.86, 0, 1.03); o.rotation_euler = Vector((-1, 0, -.055)).to_track_quat('-Z', 'Y').to_euler(); o.parent = s.root
     def go(s, q, y=1.35, flat=1.):

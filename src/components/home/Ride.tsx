@@ -3,9 +3,10 @@
 import { Volume2, VolumeX } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { DOGS, FRAMES, METRES, PLACES, SCREENS, frameAt, type Dog, type Tracks } from '@/content/ride';
+import { DOGS, FRAMES, METRES, PLACES, SCREENS, STRIP, frameAt, metresAt, type Dog, type Tracks } from '@/content/ride';
 import { calm, clamp, currentTheme, mix, onTheme, smooth } from '@/lib/theme';
-import { Reel } from '@/lib/reel';
+import { Reel, type Film } from '@/lib/reel';
+import { Strip, canStrip } from '@/lib/strip';
 import { startEngine, type Engine } from '@/ride/engine';
 import { openLetters } from '@/ride/letters';
 import { motes } from '@/ride/motes';
@@ -44,10 +45,12 @@ export function Ride({ children }: { children: React.ReactNode }) {
     const title = box.querySelector<HTMLElement>('.ghost'), buttons = new Map(Array.from(spots.current!.querySelectorAll<HTMLElement>('button')).map((b) => [b.dataset.dog!, b]));
     const phone = () => box.clientWidth < 800 || box.clientWidth < box.clientHeight;
     const letters = openLetters(phone());
-    let small = phone(), w = 1, h = 1, dpr = 1, frame = 0, last = 0, cur = -1, pace = 0, time = 0, dead = false, shown = false, seen = true, tracks: Tracks | null = null, hush = 0, quality = 1, slow = 0;
+    let small = phone(), w = 1, h = 1, dpr = 1, frame = 0, last = 0, cur = -1, pace = 0, time = 0, told = -99, dead = false, shown = false, seen = true, tracks: Tracks | null = null, hush = 0, quality = 1, slow = 0;
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 }, air = new Float32Array(130 * 4);
-    let reel: Reel | null = null, next: Reel | null = null, turn = 0, shape: Shape = 'wide';      // next is the other theme on its way in
-    const open = (theme: string) => { shape = box.clientWidth < box.clientHeight ? 'tall' : 'wide'; return new Reel(`/ride/${theme}/${shape}`, FRAMES[shape], small ? 10 : 16); };
+    let reel: Film | null = null, next: Film | null = null, turn = 0, shape: Shape = 'wide', video = false;      // next is the other theme on its way in
+    const open = (theme: string) => { shape = box.clientWidth < box.clientHeight ? 'tall' : 'wide'; const base = `/ride/${theme}/${shape}`; return video ? new Strip(`${base}/v3`, STRIP, small ? 3 : 4, plainer) : new Reel(base, FRAMES[shape], small ? 10 : 16); };
+    // A decoder that gives up is replaced by single pictures
+    const plainer = () => { if (!video || dead) return; video = false; shown = false; next?.drop(); next = null; turn = 0; reel?.drop(); reel = open(currentTheme()); kick(); };
 
     const lay = () => {
       small = phone(); w = box.clientWidth; h = box.clientHeight; dpr = Math.min(devicePixelRatio, small ? 1.5 : 1.6) * quality; stage?.size(Math.round(w * dpr), Math.round(h * dpr));
@@ -55,8 +58,8 @@ export function Ride({ children }: { children: React.ReactNode }) {
       if (reel && shape !== (w < h ? 'tall' : 'wide')) { reel.drop(); next?.drop(); next = null; reel = open(currentTheme()); }
     };
 
-    const picture = (r: Reel, at: number): Shown | undefined => {
-      const f = frameAt(at, shape), q = Math.round(f), held = mix(f, q, hush), a = Math.floor(held), m = smooth(0.1, 0.9, held - a), A = r.exact(a), B = r.exact(a + 1); r.aim(f, dir);
+    const picture = (r: Film, at: number): Shown | undefined => {
+      const f = (at / METRES) * (r.n - 1), q = Math.round(f), held = mix(f, q, hush), a = Math.floor(held), m = smooth(0.1, 0.9, held - a), A = r.exact(a), B = r.exact(a + 1); r.aim(f, dir);
       if (A && B && m > 0.02 && m < 0.98) return { a: A, b: B, m }; const one = (m >= 0.5 ? B : A) ?? A ?? B ?? r.near(f); return one && { a: one, m: 0 };
     };
     let dir = 1;
@@ -64,14 +67,15 @@ export function Ride({ children }: { children: React.ReactNode }) {
     const step = (t: number) => {
       if (dead) return; frame = 0; if (!seen || document.hidden) { motor.current?.drive(0, 0, 0.1); return; } frame = requestAnimationFrame(step);
       const dt = Math.min((t - last) / 1000, 0.05), raw = (t - last); last = t; time += dt;
-      const r = el.getBoundingClientRect(), goal = clamp(-r.top / (r.height - h)) * METRES, before = cur, gap = goal - cur;
+      const r = el.getBoundingClientRect(), goal = metresAt(-r.top / (r.height - h)), before = cur, gap = goal - cur;
       // The camera glides after the scroll, with a top speed, so a flick of the wheel is still one smooth move
-      if (cur < 0 || still) cur = goal; else { const top = Math.max(26, Math.abs(gap) * 1.6), want = Math.max(-top, Math.min(top, gap * 5.5)); pace = mix(pace, want, 1 - Math.exp(-dt * 9)); cur = clamp((cur + pace * dt) / METRES) * METRES; }
+      if (cur < 0 || still) cur = goal; else { const top = Math.max(30, Math.abs(gap) * 1.8), want = Math.max(-top, Math.min(top, gap * 5.5)); pace = mix(pace, want, 1 - Math.exp(-dt * 9)); cur = clamp((cur + pace * dt) / METRES) * METRES; }
       const moved = cur - before; if (Math.abs(moved) > 0.004) dir = moved > 0 ? 1 : -1;
       motor.current?.drive(Math.min(1, Math.abs(pace) / 24), cur > PARKED - 6 ? clamp((PARKED + 2 - cur) / 8) : 1, dt);
       hush = still ? 1 : clamp(hush + (Math.abs(moved) < 0.008 ? dt * 2.2 : -dt * 6));
       mouse.x = mix(mouse.x, mouse.tx + Math.sin(time * 0.23) * 0.35, 1 - Math.exp(-dt * 3)); mouse.y = mix(mouse.y, mouse.ty + Math.cos(time * 0.19) * 0.3, 1 - Math.exp(-dt * 3));
       for (const b of beats) { const on = cur >= b.from && cur <= b.to; if (on !== b.on) { b.on = on; b.b.classList.toggle('on', on); b.b.inert = !on; } }
+      if (Math.abs(cur - told) > 1) { told = cur; dispatchEvent(new CustomEvent('ride', { detail: cur })); }      // Lokie's questions follow the ride
       if (!stage || !reel) return;
       const view = { zoom: still ? 1 : 1.045, x: still ? 0 : mouse.x, y: still ? 0 : mouse.y, focus: 0.5 }, now = picture(reel, cur), fresh = next ? picture(next, cur) : undefined; if (!now) return;
       if (fresh) turn = still ? 1 : turn + dt / 0.9;
@@ -91,7 +95,8 @@ export function Ride({ children }: { children: React.ReactNode }) {
     };
     const kick = () => { if (!frame && !dead) { last = performance.now(); frame = requestAnimationFrame(step); } };
 
-    if (stage) reel = open(currentTheme()); else box.classList.add('plain'); lay(); kick();
+    if (!stage) box.classList.add('plain'); lay(); kick();
+    if (stage) canStrip().then((yes) => { if (dead) return; video = yes; reel = open(currentTheme()); kick(); });
     fetch('/ride/dogs.json').then((x) => (x.ok ? x.json() : null)).then((x) => { tracks = x; }).catch(() => {});
     const move = (e: PointerEvent) => { if (e.pointerType !== 'mouse' && !e.buttons) return; const r = box.getBoundingClientRect(); letters.mouse.x = e.clientX - r.left; letters.mouse.y = e.clientY - r.top; if (e.pointerType === 'mouse') { mouse.tx = (e.clientX / w - 0.5) * 1.3; mouse.ty = (e.clientY / h - 0.5) * 1.3; } }, leave = () => { letters.mouse.x = letters.mouse.y = -999; };
     const off = onTheme((t) => { if (!stage || !reel) return; next?.drop(); next = null; turn = 0; if (!reel.base.includes(`/${t}/`)) next = open(t); kick(); });

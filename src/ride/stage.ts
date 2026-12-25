@@ -37,7 +37,7 @@ export function openStage(canvas: HTMLCanvasElement) {
   let tick = 0;
   const load = (b: ImageBitmap) => {
     let s = slots.find((x) => x.of === b);
-    if (!s) { s = slots.reduce((x, y) => (y.used < x.used ? y : x)); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, b); s.of = b; }
+    if (!s) { s = slots.reduce((x, y) => (y.used < x.used ? y : x)); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); s.of = b; }
     s.used = ++tick; return s.t;
   };
   const bind = (unit: number, t: WebGLTexture) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); };

@@ -12,5 +12,5 @@ export function Still({ at, dots, eager, className = '' }: { at: number; dots?: 
     const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.current?.classList.add('in'); watch.disconnect(); } }, { threshold: 0.25 }); watch.observe(el.current!);
     return () => watch.disconnect();
   }, [dots]);
-  return <div ref={el} className={`still-pic${dots ? ' dots' : ''} ${className}`} aria-hidden="true">{(['light', 'dark'] as const).map((t) => <img key={t} className={`only-${t}`} src={`/ride/${t}/wide/${n}.avif?v=2`} alt="" width={1600} height={900} loading={eager ? 'eager' : 'lazy'} decoding="async" />)}</div>;
+  return <div ref={el} className={`still-pic${dots ? ' dots' : ''} ${className}`} aria-hidden="true">{(['light', 'dark'] as const).map((t) => <img key={t} className={`only-${t}`} src={`/ride/${t}/wide/${n}.avif?v=3`} alt="" width={1600} height={900} loading={eager ? 'eager' : 'lazy'} decoding="async" />)}</div>;
 }

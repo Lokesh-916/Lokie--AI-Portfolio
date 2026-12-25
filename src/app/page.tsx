@@ -15,7 +15,7 @@ const [forage, infosys, samsung] = EXPERIENCE;
 const ROADS = [
   { href: '/work', name: 'Work', line: 'Turn the dial through everything I have built', at: 97 },
   { href: '/experience', name: 'Experience', line: 'The road from the first internship to this one', at: 143 },
-  { href: '/about', name: 'About', line: 'Tools, dogs, mountains, money and Telugu cinema', at: 63 },
+  { href: '/about', name: 'About', line: 'Tools, dogs, mountains, money and a good heist', at: 63 },
   { href: '/contact', name: 'Contact', line: 'Send a postcard from anywhere on this ride', at: 186 },
 ] as const;
 
@@ -26,7 +26,7 @@ export default function Home() {
         <Beat from={-1} to={9} className="open">
           <h1 className="ghost" aria-label="Lokesh Babu"><span>Lokesh</span> <span>Babu</span></h1>
           <p>AI engineer. I build agents, and everything around them that makes them useful.</p>
-          <div className="acts"><Link href="/work" className="btn">See my work</Link><Link href="/chat" className="btn glass">Ask Lokie</Link></div>
+          <div className="acts"><Link href="/work" className="btn">See my work</Link></div>
         </Beat>
         <Beat from={15} to={32} className="say left"><h2>I learn by building</h2><p>Then I break it, fix it, and explain it to someone else.</p></Beat>
 

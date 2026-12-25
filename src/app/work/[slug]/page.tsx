@@ -6,7 +6,9 @@ import { ArrowUpRight } from 'lucide-react';
 import { Dehaze } from '@/components/Dehaze';
 import { Footer } from '@/components/Footer';
 import { Strand } from '@/components/Strand';
-import { Visual } from '@/components/Visual';
+import { Diagram } from '@/components/Diagram';
+import { Shot } from '@/components/Visual';
+import { Walk } from '@/components/Walk';
 import { PROJECTS } from '@/content/projects';
 
 interface Props { params: Promise<{ slug: string }> }
@@ -40,12 +42,12 @@ export default async function ProjectPage({ params }: Props) {
           </div>
           {p.liveNote && <p className="muted note">{p.liveNote}</p>}
         </header>
-        <div className={`wrap stagebox${p.image && p.image.width >= 1000 ? ' wide' : ''}`}>{p.slug === 'deep-dehazing' ? <Dehaze /> : <Visual project={p} priority sizes="(max-width: 800px) 92vw, 1320px" />}</div>
+        <div className={`wrap stagebox${p.image && p.image.width >= 1000 ? ' wide' : ''}`}>{p.slug === 'deep-dehazing' ? <Dehaze /> : <Shot project={p} />}</div>
         <p className="wrap claim">{p.problem}</p>
         {p.facts && <dl className="wrap numbers">{p.facts.map((f) => <div key={f.label}><dd>{f.value}</dd><dt>{f.label}</dt></div>)}</dl>}
         <section className="wrap">
           <h2>How it works</h2>
-          <ol className="flow">{p.how.map((h, n) => <li key={h}><b aria-hidden="true">{n + 1}</b><p>{h}</p></li>)}</ol>
+          <Walk steps={p.how}><Diagram slug={p.slug} /></Walk>
         </section>
         {p.slug === 'deep-dehazing' && p.image && <div className="wrap stagebox paper"><Image src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} sizes="(max-width: 800px) 92vw, 1100px" /></div>}
         {p.extra && <div className="wrap stagebox paper"><Image src={p.extra.src} alt={p.extra.alt} width={p.extra.width} height={p.extra.height} sizes="(max-width: 800px) 92vw, 800px" /></div>}

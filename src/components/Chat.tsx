@@ -10,12 +10,9 @@ import remarkGfm from 'remark-gfm';
 import { Lokie, type Mood } from '@/components/Lokie';
 import { PROJECTS } from '@/content/projects';
 import { SUGGESTIONS } from '@/content/suggestions';
-import { REPLACE_MARKER } from '@/lib/chat-stream';
+import { ask, keep, restore, type Message } from '@/lib/ask';
 import { sendConversationEmailIfNeeded } from '@/lib/chat-utils';
 
-interface Message { role: 'user' | 'assistant'; content: string }
-
-const STORE = 'chat';
 const IDLE_EMAIL_MS = 2 * 60 * 1000;
 const ICONS = { Projects: Layers, Work: Briefcase, Thinking: Sparkle, Life: Mountain };
 const TOPICS = (Object.keys(SUGGESTIONS) as (keyof typeof SUGGESTIONS)[]).map((name) => ({ name, icon: ICONS[name], ask: SUGGESTIONS[name] as readonly string[] }));
@@ -28,10 +25,6 @@ function CopyButton({ text }: { text: string }) {
   const [done, setDone] = useState(false);
   const copy = () => navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1600); }).catch(() => {});
   return <button className="copy" onClick={copy} aria-label={done ? 'Copied' : 'Copy this reply'}>{done ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}</button>;
-}
-
-function restore(): Message[] {
-  try { return JSON.parse(sessionStorage.getItem(STORE) || '[]'); } catch { return []; }
 }
 
 export function Chat() {
@@ -50,7 +43,7 @@ export function Chat() {
   const update = useCallback((next: Message[]) => {
     latest.current = next;
     setMessages(next);
-    try { sessionStorage.setItem(STORE, JSON.stringify(next)); } catch { /* storage can be blocked */ }
+    keep(next);
   }, []);
 
   const send = useCallback(async (text: string) => {
@@ -65,31 +58,9 @@ export function Chat() {
     setBusy(true);
 
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history }),
-        signal: controller.signal,
-      });
-      if (!res.ok || !res.body) {
-        const body = await res.json().catch(() => null);
-        throw new Error(body?.error || 'The chat is unavailable right now. Please try again in a bit.');
-      }
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let received = '';
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        received += decoder.decode(value, { stream: true });
-        const visible = received.slice(received.lastIndexOf(REPLACE_MARKER) + 1);
-        if (visible) update([...history, { role: 'assistant', content: visible }]);
-      }
+      await ask(history, controller.signal, (visible) => update([...history, { role: 'assistant', content: visible }]));
     } catch (e) {
-      if (!controller.signal.aborted) {
-        const known = e instanceof Error && !(e instanceof TypeError);
-        setError(known ? e.message : 'The connection dropped. Please send that again.');
-      }
+      if (!controller.signal.aborted) setError((e as Error).message);
     } finally {
       request.current = null;
       setBusy(false);

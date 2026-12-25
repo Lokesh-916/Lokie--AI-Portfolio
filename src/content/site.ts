@@ -47,7 +47,7 @@ export const EXPERIENCE = [
   },
 ];
 
-interface School { school: string; course: string; from: string; to: string; place: string; score?: string; scoreLabel?: string; subjects: string[] }
+interface School { school: string; course: string; from: string; to: string; place: string; score?: string; scoreLabel?: string; latest?: { value: string; label: string }; subjects: string[] }
 
 export const EDUCATION: School[] = [
   {
@@ -56,8 +56,9 @@ export const EDUCATION: School[] = [
     from: '2023',
     to: '2027',
     place: 'Kurnool, Andhra Pradesh',
-    score: '8.85',
+    score: '9.01',
     scoreLabel: 'CGPA so far',
+    latest: { value: '10', label: 'SGPA in semester seven' },
     subjects: ['AI and ML', 'Data mining', 'Probability and statistics', 'Operating systems', 'Databases', 'Computer networks', 'Compiler design', 'Data structures and algorithms'],
   },
   {
@@ -94,6 +95,16 @@ export const EDUCATION: School[] = [
     place: 'Patamata, Vijayawada',
     subjects: [],
   },
+];
+
+/** Subjects from college, and the project where each one shows up */
+export const PUT_TO_USE = [
+  { subject: 'Compiler design', slug: 'protoflow', how: 'It treats an app idea the way a compiler treats code: stages, typed outputs, then checks.' },
+  { subject: 'Computer networks', slug: 'mr-video', how: 'Two machines share one video and have to agree on the story.' },
+  { subject: 'Probability and statistics', slug: 'gpu-kernel-prediction', how: 'Regression on runtimes that only behave once you take their logarithm.' },
+  { subject: 'AI and ML', slug: 'unlearning', how: 'Looking inside a language model to see what it still knows.' },
+  { subject: 'Databases', slug: 'eventhive', how: 'Offers, roles and expenses for three kinds of people in one place.' },
+  { subject: 'Data mining', slug: 'first-light', how: 'About 14,000 postings in, about 300 worth reading out.' },
 ];
 
 export const SKILLS = [

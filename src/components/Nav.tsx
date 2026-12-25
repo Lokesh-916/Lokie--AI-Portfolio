@@ -11,14 +11,14 @@ const LINKS = [
   ['/experience', 'Experience'],
   ['/education', 'Education'],
   ['/about', 'About'],
-  ['/chat', 'Chat'],
+  ['/chat', 'Ask Lokie'],
   ['/contact', 'Contact'],
 ];
 const TABS = [
   ['/', 'Home', Home],
   ['/work', 'Work', FolderOpen],
   ['/about', 'About', User],
-  ['/chat', 'Chat', MessageCircle],
+  ['/chat', 'Lokie', MessageCircle],
   ['/contact', 'Contact', Mail],
 ] as const;
 
