@@ -47,3 +47,4 @@ Thumbs.db
 
 # local browser-test output
 .playwright-mcp/
+__pycache__/

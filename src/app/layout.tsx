@@ -1,90 +1,47 @@
-import { Analytics } from "@vercel/analytics/next"
-import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
-import { cn } from "@/lib/utils";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
-import "./globals.css";
+import { Analytics } from '@vercel/analytics/next';
+import type { Metadata, Viewport } from 'next';
+import { Glide } from '@/components/Glide';
+import { Anybody, Hanken_Grotesk } from 'next/font/google';
+import { Loader } from '@/components/Loader';
+import { Nav } from '@/components/Nav';
+import { Sidekick } from '@/components/Sidekick';
+import { SITE_URL } from '@/content/site';
+import './globals.css';
 
-// Load Inter font for non-Apple devices
-const inter = Inter({ 
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
+const display = Anybody({ subsets: ['latin'], axes: ['wdth'], variable: '--font-display', display: 'swap' });
+const text = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-text', display: 'swap' });
+
+const description = 'Lokesh Babu is an AI engineer who builds agents, retrieval systems and the full stack around them.';
 
 export const metadata: Metadata = {
-  title: "Lokesh's AI Portfolio",
-  description: "Interactive portfolio with an AI-powered chatbot that answers questions about me, my skills, and my experience",
-  keywords: [
-    "Lokesh", 
-    "Portfolio", 
-    "Developer", 
-    "AI", 
-    "Interactive", 
-    "Agents", 
-    "Machine Learning",
-    "Data Science",
-    "Deep Learning",
-  ],
-  authors: [
-    {
-      name: "Lokesh",
-      url: "https://www.linkedin.com/in/lokeshbabu-kolamala",
-    },
-  ],
-  creator: "Lokesh",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://www.linkedin.com/in/lokeshbabu-kolamala",
-    title: "Lokie -Lokesh's AI Portfolio",
-    description: "Interactive portfolio with an AI-powered chatbot that answers questions about me",
-    siteName: "Lokesh's AI Portfolio",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Lokesh's AI Portfolio",
-    description: "Interactive portfolio with an AI-powered chatbot that answers questions about me,my skills and experience",
-    creator: "@Lokesh",
-  },
-  icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
-    apple: "/favicon.svg",
-  },
+  metadataBase: new URL(SITE_URL),
+  title: { default: 'Lokesh Babu, AI Engineer', template: '%s | Lokesh Babu' },
+  description,
+  openGraph: { type: 'website', locale: 'en_US', siteName: 'Lokesh Babu', title: 'Lokesh Babu, AI Engineer', description, images: ['/og.jpg'] },
+  twitter: { card: 'summary_large_image', images: ['/og.jpg'] },
 };
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-};
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+// Runs before the first paint, so neither the theme nor the loader can flash.
+// sessionStorage lasts until the tab is closed, which is exactly how often the loader should play.
+const LOADER_MS = 2350;
+const gate = `(function(d){try{var t=localStorage.getItem('theme')}catch(e){}
+d.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+try{if(!sessionStorage.getItem('seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('loading');setTimeout(function(){d.classList.remove('loading')},${LOADER_MS})}sessionStorage.setItem('seen','1')}catch(e){}})(document.documentElement)`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/favicon.svg" sizes="any" />
+        <script dangerouslySetInnerHTML={{ __html: gate }} />
       </head>
-      <body
-        className={cn(
-          "min-h-screen bg-background font-sans antialiased",
-          inter.variable,
-        )}
-      >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem={false}
-        >
-          <main className="flex min-h-screen flex-col">
-            {children}
-          </main>
-          <Toaster />
-        </ThemeProvider>
+      <body>
+        <Loader />
+        <Nav />
+        <Glide />
+        <main>{children}</main>
+        <Sidekick />
         <Analytics />
       </body>
     </html>

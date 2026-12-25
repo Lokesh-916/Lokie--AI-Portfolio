@@ -1,0 +1,173 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowUp, ArrowUpRight, Briefcase, Check, Copy, Layers, Mountain, RotateCcw, Sparkle, Square } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { Lokie, type Mood } from '@/components/Lokie';
+import { PROJECTS } from '@/content/projects';
+import { SUGGESTIONS } from '@/content/suggestions';
+import { ask, keep, restore, type Message } from '@/lib/ask';
+import { sendConversationEmailIfNeeded } from '@/lib/chat-utils';
+
+const IDLE_EMAIL_MS = 2 * 60 * 1000;
+const ICONS = { Projects: Layers, Work: Briefcase, Thinking: Sparkle, Life: Mountain };
+const TOPICS = (Object.keys(SUGGESTIONS) as (keyof typeof SUGGESTIONS)[]).map((name) => ({ name, icon: ICONS[name], ask: SUGGESTIONS[name] as readonly string[] }));
+
+const mentioned = (text: string) => PROJECTS.filter((p) => text.toLowerCase().includes(p.name.toLowerCase())).slice(0, 3);
+
+const Face = () => <Image className="face-small" src="/lokie/face.webp" alt="" width={44} height={44} />;
+
+function CopyButton({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  const copy = () => navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1600); }).catch(() => {});
+  return <button className="copy" onClick={copy} aria-label={done ? 'Copied' : 'Copy this reply'}>{done ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}</button>;
+}
+
+export function Chat() {
+  const router = useRouter();
+  const query = useSearchParams().get('query');
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [topic, setTopic] = useState(0);
+  const latest = useRef<Message[]>([]);
+  const request = useRef<AbortController | null>(null);
+  const log = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
+
+  const update = useCallback((next: Message[]) => {
+    latest.current = next;
+    setMessages(next);
+    keep(next);
+  }, []);
+
+  const send = useCallback(async (text: string) => {
+    const content = text.trim();
+    if (!content || request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    const history: Message[] = [...latest.current, { role: 'user', content }];
+    update(history);
+    setInput('');
+    setError('');
+    setBusy(true);
+
+    try {
+      await ask(history, controller.signal, (visible) => update([...history, { role: 'assistant', content: visible }]));
+    } catch (e) {
+      if (!controller.signal.aborted) setError((e as Error).message);
+    } finally {
+      request.current = null;
+      setBusy(false);
+    }
+  }, [update]);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    update(restore());
+    if (query) {
+      router.replace('/chat');
+      send(query);
+    }
+  }, [query, router, send, update]);
+
+  useEffect(() => {
+    const el = log.current;
+    if (el && messages.length) el.scrollTop = el.scrollHeight;
+  }, [messages, busy, error]);
+
+  // The visitor is told about this copy under the message box
+  useEffect(() => {
+    const email = () => {
+      if (latest.current.at(-1)?.role === 'assistant') sendConversationEmailIfNeeded(latest.current);
+    };
+    const timer = setTimeout(email, IDLE_EMAIL_MS);
+    window.addEventListener('pagehide', email);
+    return () => { clearTimeout(timer); window.removeEventListener('pagehide', email); };
+  }, [messages]);
+
+  const clear = () => {
+    request.current?.abort();
+    update([]);
+    setError('');
+  };
+
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = box.current!;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [input]);
+
+  const asked = new Set(messages.filter((m) => m.role === 'user').map((m) => m.content));
+  const nextUp = TOPICS.flatMap((t) => t.ask).filter((q) => !asked.has(q)).slice(0, 3);
+  const waiting = busy && messages.at(-1)?.role === 'user';
+  const [cheer, setCheer] = useState(false), was = useRef(false);
+  useEffect(() => {
+    if (busy) { was.current = true; return; }
+    if (!was.current) return;
+    was.current = false; setCheer(true); const t = setTimeout(() => setCheer(false), 2400); return () => clearTimeout(t);
+  }, [busy]);
+  const mood: Mood = error ? 'surprised' : busy ? 'laptop' : input.trim() ? 'think' : cheer ? 'wave' : 'sit';
+
+  return (
+    <div className={`chat${messages.length ? ' talking' : ''}`}>
+      <Lokie mood={mood} talking={messages.length > 0} />
+      <section className="talk">
+      <div className="log" ref={log}>
+        {messages.length === 0 ? (
+          <div className="start">
+            <h1>Hi, I am Lokie</h1>
+            <p className="lead">The AI version of Lokesh. Ask about the projects, the work, or life away from the screen.</p>
+            <div className="topics" role="tablist" aria-label="Topics">
+              {TOPICS.map((t, i) => <button key={t.name} role="tab" aria-selected={i === topic} onClick={() => setTopic(i)}><t.icon size={18} aria-hidden="true" />{t.name}</button>)}
+            </div>
+            <div className="sugg" key={topic}>{TOPICS[topic].ask.map((q) => <button key={q} onClick={() => send(q)}>{q}<ArrowUpRight size={18} aria-hidden="true" /></button>)}</div>
+          </div>
+        ) : (
+          <div className="inner" role="log" aria-live="polite">
+            {messages.map((m, i) => {
+              if (m.role === 'user') return <div key={i} className="msg user">{m.content}</div>;
+              const writing = busy && i === messages.length - 1;
+              const links = writing ? [] : mentioned(`${messages[i - 1]?.content ?? ''} ${m.content}`);
+              return (
+                <div key={i} className="msg assistant">
+                  <Face />
+                  <div className="text">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                    {links.length > 0 && <div className="cards">{links.map((p) => <Link key={p.slug} href={`/work/${p.slug}`}><b>{p.name}</b><span>{p.line}</span><ArrowUpRight size={18} aria-hidden="true" /></Link>)}</div>}
+                    {!writing && <CopyButton text={m.content} />}
+                  </div>
+                </div>
+              );
+            })}
+            {waiting && <div className="msg assistant" role="status"><Face /><span className="dots3" aria-label="Lokie is typing"><i /><i /><i /></span></div>}
+            {error && <p className="msg error" role="alert">{error}</p>}
+            {!busy && <div className="after">{nextUp.map((q) => <button key={q} onClick={() => send(q)}>{q}</button>)}</div>}
+          </div>
+        )}
+      </div>
+      <div className="say">
+        <div className="inner">
+          <form onSubmit={(e) => { e.preventDefault(); send(input); }}>
+            {messages.length > 0 && <button type="button" className="again" aria-label="Start over" title="Start over" onClick={clear}><RotateCcw size={18} aria-hidden="true" /></button>}
+            <textarea ref={box} rows={1} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(input); } }} aria-label="Your message" placeholder="Ask Lokie" maxLength={1000} enterKeyHint="send" />
+            {busy ? (
+              <button type="button" aria-label="Stop" onClick={() => request.current?.abort()}><Square size={18} aria-hidden="true" /></button>
+            ) : (
+              <button aria-label="Send" disabled={!input.trim()}><ArrowUp size={20} aria-hidden="true" /></button>
+            )}
+          </form>
+          <p>Lokesh may be emailed this chat and your IP address, so leave out anything private.</p>
+        </div>
+      </div>
+      </section>
+    </div>
+  );
+}

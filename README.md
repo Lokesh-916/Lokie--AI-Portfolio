@@ -1,51 +1,36 @@
+# Lokesh Babu, AI Engineer
 
- 
-# Lokie — My Digital Twin AI
+My portfolio: https://lokie-ai-portfolio.vercel.app
 
-![Preview of Lokie AI Portfolio](assets/preview.png)
+![A rider on a cream Himalayan 450 on a mountain road, with my name above it](public/og.jpg)
 
-A chill yet sharp digital reflection of me — Lokesh, a 19-year-old AI & DS student at IIITDM Kurnool. This isn’t just a chatbot. It’s my personality, mindset, and hustle packed into one conversational layer. Ask it about me, my work, my quirks, or how I think — it’s me on the other side of the screen.
+The home page is a short film that you scroll, shot as one unbroken take. A rider goes from the Western Ghats through a forest, past a waterfall, up to Ladakh, over a snow pass and into a camp. It plays by day in the light theme and by night in the dark one. My work appears along the way, dogs wait to be patted, there is an engine to start, and a German Shepherd called Lokie answers questions about me.
 
-> “If it ain’t about me or what I do, try another tool, bro.” – Lokie
+## How it is built
 
----
+- Next.js 15, React 19, TypeScript and plain CSS, hosted on Vercel
+- The film is one 238 metre ride rendered in Blender Cycles. The scenes are Python scripts in `assets/render`: terrain, roads, the bike, the rider, water and planting. `take.py` holds the single camera path. `queue.sh` renders six lands from that same camera, `join.py` blends each one into the next by distance along the road, and `finish.sh` fills in the frames between and writes AVIF
+- `src/ride` plays it. The film is cut into short pieces of video that the graphics chip decodes as you scroll, forwards or backwards, and WebGL draws the current frame. Older browsers get single pictures. The engine sound is synthesised in the browser and follows the scroll speed. Phones get their own upright version
+- Each dog's position is exported from Blender for every frame, so the buttons stay on the dogs
+- The name, the footer sign and the still pictures are made of dots, and move a little all the time
+- Visitors who ask for less motion get still frames
+- Plants, rocks and skies are from [Poly Haven](https://polyhaven.com) (CC0) and technology logos from [Simple Icons](https://simpleicons.org) (CC0)
+- Lokie, the dog in the corner, suggests a question for each page and answers on the spot. The chat uses `gpt-oss-120b` on Groq, with a backup model, a topic filter and a rate limit
 
-## What’s This?
+The film and pictures are © 2026 Lokesh Babu.
 
-Lokie is my AI-powered digital twin, trained on my real-world context:
-- My thoughts, interests, and projects
-- My learning style and tech stack
-- My goals, growth, and (yeah) even my struggles
+## Run it
 
-This portfolio mixes tech with vibe — built to reflect how I think and work in real life. It’s not about being perfect. It’s about being real, curious, and clear-headed.
+```bash
+pnpm install
+pnpm dev
+```
 
----
+The chat needs `GROQ_API_KEY` in `.env.local`. Emailing chat transcripts needs `RESEND_API_KEY` and `YOUR_EMAIL`; see [EMAIL_SETUP.md](EMAIL_SETUP.md).
 
-## Tech Stack
+## Change the content
 
-- Built using React + TypeScript
-- Integrated with an LLM backend (Groq API)
-- Deploy-ready with Vercel
-- Context injection using a custom system prompt
-
----
-
-## What Can You Ask Lokie?
-
-- Anything about me, my projects, skills, or goals
-- My takes on AI, tech, productivity, or fitness
-- Chill stuff like “Why TFI?” or “Why the Royal Enfield dream?”
-
-It won’t entertain random trivia or sci-fi — that’s outside Lokie’s world.
-
----
-
-## Reach Out
-
-- Email: [lokeshbabukolamala@gmail.com](mailto:lokeshbabukolamala@gmail.com)  
-- LinkedIn: [linkedin.com/in/lokeshbabu-kolamala](https://www.linkedin.com/in/lokeshbabu-kolamala)  
-- GitHub: [github.com/Lokesh-916](https://github.com/Lokesh-916)
-
-Looking for internships? Hit the "Open to Work" button on the homepage.
-
----
+- Projects: `src/content/projects.ts`
+- Experience, education and skills: `src/content/site.ts`
+- The places and the dogs: `src/content/ride.ts`
+- What the chat knows: `src/app/api/chat/prompt.ts` and `projects.ts` beside it
