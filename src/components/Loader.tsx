@@ -1,20 +1,12 @@
-// Plays the clip as soon as it can, then holds its last frame until the film on the home page has drawn its first, which is the same picture. If it cannot play in time, or at all, or the connection is slow, the camp simply fades into the page. It works before React loads.
-const run = `(function(d,s){if(!d.classList.contains('loading'))return;var b=s.parentNode,v=b.querySelector('video'),over=0;
-function out(){d.classList.add('opening-out');setTimeout(function(){d.classList.remove('loading','opening-out')},320)}
-function end(t){setTimeout(function w(n){var r=document.querySelector('.ride-pin');if(!r||r.matches('.live,.plain')||n>40)out();else setTimeout(w,50,(n||0)+1)},t)}
-function skip(){if(over++)return;v.removeAttribute('src');v.load();end(0)}
-var c=navigator.connection;if(c&&(c.saveData||/2g|3g/.test(c.effectiveType)))return skip();
-v.muted=true;v.onplaying=function(){if(over++)return;v.style.opacity=1;end(2280)};v.onerror=skip;
-v.oncanplaythrough=function(){v.oncanplaythrough=null;if(!over){var p=v.play();if(p)p.catch(skip)}};
-v.src='/load/'+d.dataset.theme+'-'+(innerWidth<innerHeight?'tall':'wide')+'.mp4';v.preload='auto';v.load();setTimeout(skip,2400)})(document.documentElement,document.currentScript)`;
+// Hands the canvas to a worker (public/load/relief.js), then lets the layers open once the page behind them is ready. It works before React loads.
+const run = `(function(d,s){if(!d.classList.contains('loading'))return;var c=s.previousElementSibling,over=0,q=Math.min(devicePixelRatio||1,innerWidth<800?2:1.5);
+function out(){if(over++)return;d.classList.add('opening-out');setTimeout(function(){d.classList.remove('loading','opening-out','relief')},260)}
+function ready(n){var r=document.querySelector('.ride-pin');return document.readyState!=='loading'&&(!r||r.matches('.live,.plain'))||n>24}
+try{var w=new Worker('/load/relief.js?v=4'),o=c.transferControlToOffscreen();w.onerror=out;
+w.onmessage=function(e){if(e.data==='on'){clearTimeout(late);setTimeout(out,3800);d.classList.add('relief');(function wait(n){if(ready(n))w.postMessage('open');else setTimeout(wait,50,n+1)})(0)}else{if(e.data==='done')over++,d.classList.remove('loading','relief');else out();w.terminate()}};
+w.postMessage({canvas:o,w:Math.round(innerWidth*q),h:Math.round(innerHeight*q),dark:d.dataset.theme==='dark'},[o]);var late=setTimeout(function(){w.terminate();out()},2500)}catch(e){out()}})(document.documentElement,document.currentScript)`;
 
-/** The opening: from the camp at night, the whole ride rewinds in two seconds while the sun comes up, and stops on the film's first shot. In the dark theme, day turns to night instead. */
+/** The opening: a paper relief of mountains rises out of a map, one road climbs to the pass, and the layers peel away to show the page. */
 export function Loader() {
-  return (
-    <div className="loader" aria-hidden="true">
-      {(['light', 'dark'] as const).map((t) => { const from = t === 'light' ? 'dark' : 'light'; return <picture key={t} className={`only-${t}`}><source media="(orientation: portrait)" srcSet={`/load/${from}-tall-camp.avif`} /><img src={`/load/${from}-wide-camp.avif`} alt="" loading="lazy" fetchPriority="high" /></picture>; })}
-      <video muted playsInline preload="none" />
-      <script dangerouslySetInnerHTML={{ __html: run }} />
-    </div>
-  );
+  return <div className="loader" aria-hidden="true"><canvas /><script dangerouslySetInnerHTML={{ __html: run }} /></div>;
 }

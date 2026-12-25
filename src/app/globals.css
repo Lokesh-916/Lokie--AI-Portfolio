@@ -307,11 +307,14 @@
 .btn.glass { background: #fff; color: #0d1a15; }
 .head .btn, .ride .btn:not(.glass) { background: var(--hot); color: var(--on-hot); } .ride .btn::before { background: #0d1a15; } @media (hover: hover) { .ride .btn:hover { color: #fff; } }
 
-/* ---------- the opening: a full picture from the first moment, ending on the film's first shot ---------- */
+/* ---------- the opening: a paper relief that peels away, drawn in public/load/relief.js ---------- */
 .loader { display: none; } html.loading { overflow: hidden; }
-html.loading .loader { position: fixed; inset: 0; z-index: 100; display: block; overflow: hidden; background: #0c1614 url(data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAADQBACdASocABAAPrVKnkonJCKhsAgA4BaJQBOmUDX/xa3zYvgNa+1KiGyWfmzegAD+5GoToMLR81rp+5zojLvhoXdtJgdnUalzdnrpKxCvB+4gYUqFQS4b9R760cTIltURjI8Txr8AbgNMi9DH9FKahjjPjrfisE/JtQJEpfioFg6So7rOkOK/scFjoXxLGKXX6L4waKIZCPijC646e2/z5Jb4k/XJwaTr0+vA6Il35VYviSP8jKInzP+m57hwRBqtxdfvs8ST4AAA) center / cover; } html.loading[data-theme='dark'] .loader { background-image: url(data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAABQBACdASocABAAPrVMnkonJCKhsAgA4BaJYwCdB3gAmiEvmgT+dszbLrdcAP7T5PvYJpKuLtXI5nXCuMO0vEQFqFTxxpld3S62rn3hP1cKFUkTRFy2goohHzpkPlhuMrKlLSheJ3IeA3vn0KIA8f/uThZwgjTXecWvuDczcRF2slV4nGI6vdYNox8tsBZWlcBf+MEhbWRZ4/IyvGij94OtGki1AAAA); }
-.loader picture, .loader video { position: absolute; inset: 0; } .loader img, .loader video { width: 100%; height: 100%; object-fit: cover; transform: scale(1.045); } .loader video { opacity: 0; }
-html.opening-out .loader { animation: i-out 320ms linear both; } @keyframes i-out { to { opacity: 0; } }
+/* the first picture is a still of the relief's first frame, sized by height exactly as the 3D view is */
+html.loading .loader { position: fixed; inset: 0; z-index: 100; display: block; background: #2c5a47 url(/load/light-wide.avif) center / auto 100% no-repeat; } html.loading[data-theme='dark'] .loader { background-color: #15303d; background-image: url(/load/dark-wide.avif); }
+@media (orientation: portrait) { html.loading .loader { background-image: url(/load/light-tall.avif); } html.loading[data-theme='dark'] .loader { background-image: url(/load/dark-tall.avif); } }
+html.loading.relief .loader { background: none !important; }
+.loader canvas { display: block; width: 100%; height: 100%; }
+html.opening-out .loader { animation: i-out 260ms linear both; } @keyframes i-out { to { opacity: 0; } }
 
 /* ---------- the ride ---------- */
 .ride { position: relative; color: #fff; }
