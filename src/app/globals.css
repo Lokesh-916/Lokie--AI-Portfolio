@@ -307,23 +307,11 @@
 .btn.glass { background: #fff; color: #0d1a15; }
 .head .btn, .ride .btn:not(.glass) { background: var(--hot); color: var(--on-hot); } .ride .btn::before { background: #0d1a15; } @media (hover: hover) { .ride .btn:hover { color: #fff; } }
 
-/* ---------- the loader: the dial does its start-up sweep, then opens like a lens onto the film ---------- */
-.loader { display: none; }
-html.loading { overflow: hidden; }
-html.loading .loader { position: fixed; inset: 0; z-index: 100; display: block; background: var(--bg); overflow: hidden; --d: min(480px, 72vmin); animation: l-out 380ms 1960ms linear both; }
-@keyframes l-out { to { opacity: 0; } }
-.l-dial { position: absolute; left: 50%; top: 50%; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); overflow: visible; border-radius: 50%; box-shadow: 0 44px 70px 6px rgb(6 16 12 / 0.36); animation: l-in 520ms var(--flow) both, l-away 620ms 1260ms cubic-bezier(0.6, 0, 0.7, 0.3) forwards; }
-@keyframes l-in { from { opacity: 0; transform: scale(0.86); } } @keyframes l-away { to { opacity: 0; transform: scale(2.1); } }
-.l-dial .track, .l-dial .sweep { fill: none; stroke-width: 9; stroke-linecap: round; } .l-dial .track { stroke: rgb(255 255 255 / 0.09); } .l-dial .sweep { stroke: var(--hot); stroke-dasharray: 1 2; animation: l-fill 1020ms 200ms cubic-bezier(0.6, 0, 0.12, 1) both; }
-@keyframes l-fill { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.l-dial .tick { stroke: #f3f6f4; stroke-width: 2.5; stroke-linecap: round; opacity: 0.38; } .l-dial .tick.big { stroke-width: 5; opacity: 1; } .l-dial .tick.red { stroke: var(--hot); opacity: 1; }
-.l-dial text { fill: #f3f6f4; font-family: var(--font-display); font-weight: 700; font-size: 25px; text-anchor: middle; dominant-baseline: central; }
-.l-dial .needle { transform-origin: 200px 200px; animation: l-needle 1020ms 200ms cubic-bezier(0.6, 0, 0.12, 1) both; } .l-dial .needle path { fill: var(--hot); } .l-dial .cap { fill: none; stroke: rgb(255 255 255 / 0.22); stroke-width: 1.5; }
-@keyframes l-needle { from { transform: rotate(-135deg); } to { transform: rotate(135deg); } }
-.l-window { position: absolute; inset: 0; background: var(--deep); clip-path: circle(0px at 50% 50%); animation: l-open 780ms 1160ms cubic-bezier(0.7, 0, 0.2, 1) forwards; }
-@keyframes l-open { from { clip-path: circle(0px at 50% 50%); } to { clip-path: circle(72vmax at 50% 50%); } }
-.l-window picture { position: absolute; inset: 0; } .l-window img { width: 100%; height: 100%; object-fit: cover; animation: l-pull 1000ms 1160ms var(--flow) both; }
-@keyframes l-pull { from { transform: scale(1.4); } to { transform: scale(1.045); } }
+/* ---------- the opening: a full picture from the first moment, ending on the film's first shot ---------- */
+.loader { display: none; } html.loading { overflow: hidden; }
+html.loading .loader { position: fixed; inset: 0; z-index: 100; display: block; overflow: hidden; background: #0c1614 url(data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAADQBACdASocABAAPrVKnkonJCKhsAgA4BaJQBOmUDX/xa3zYvgNa+1KiGyWfmzegAD+5GoToMLR81rp+5zojLvhoXdtJgdnUalzdnrpKxCvB+4gYUqFQS4b9R760cTIltURjI8Txr8AbgNMi9DH9FKahjjPjrfisE/JtQJEpfioFg6So7rOkOK/scFjoXxLGKXX6L4waKIZCPijC646e2/z5Jb4k/XJwaTr0+vA6Il35VYviSP8jKInzP+m57hwRBqtxdfvs8ST4AAA) center / cover; } html.loading[data-theme='dark'] .loader { background-image: url(data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAABQBACdASocABAAPrVMnkonJCKhsAgA4BaJYwCdB3gAmiEvmgT+dszbLrdcAP7T5PvYJpKuLtXI5nXCuMO0vEQFqFTxxpld3S62rn3hP1cKFUkTRFy2goohHzpkPlhuMrKlLSheJ3IeA3vn0KIA8f/uThZwgjTXecWvuDczcRF2slV4nGI6vdYNox8tsBZWlcBf+MEhbWRZ4/IyvGij94OtGki1AAAA); }
+.loader picture, .loader video { position: absolute; inset: 0; } .loader img, .loader video { width: 100%; height: 100%; object-fit: cover; transform: scale(1.045); } .loader video { opacity: 0; }
+html.opening-out .loader { animation: i-out 320ms linear both; } @keyframes i-out { to { opacity: 0; } }
 
 /* ---------- the ride ---------- */
 .ride { position: relative; color: #fff; }
