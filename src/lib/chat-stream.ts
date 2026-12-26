@@ -1,3 +1,2 @@
-// Sent mid-stream by /api/chat when a reply has to be withdrawn (e.g. it started a code block).
-// Everything after this marker replaces what the client has rendered so far.
-export const REPLACE_MARKER = '\u0000';
+/** Follows the text of a reply from /api/chat. What comes after it is the server's signature for that reply. */
+export const SEAL_MARKER = '\u0000';
