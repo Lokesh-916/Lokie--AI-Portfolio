@@ -35,7 +35,7 @@ export function Climb() {
   const go = (i: number) => { const el = root.current!; scrollTo({ top: el.offsetTop + (i / (N - 1)) * (el.offsetHeight - innerHeight), behavior: calm() ? 'auto' : 'smooth' }); };
 
   return (
-    <section className="climb" ref={root} style={{ height: `${100 + (N - 1) * 75}svh` }} aria-label="My schools, from the first to the latest">
+    <section className="climb" ref={root} style={{ '--stops': N - 1 } as React.CSSProperties} aria-label="My schools, from the first to the latest">
       <div className="pin">
         <svg className="mountain" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <circle className="orb" cx="2700" cy="120" r="74" />
