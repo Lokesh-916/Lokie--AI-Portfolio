@@ -4,7 +4,7 @@ import { SEAL_MARKER } from "@/lib/chat-stream";
 import { MEDIUM_EFFORT, clean, isSafe, isSigned, sign } from "./guard";
 import { findProjectNotes } from "./projects";
 import { DODGES, FEATURED_PROJECTS, SYSTEM_PROMPT } from "./prompt";
-import { isRateLimited } from "./rate-limit";
+import { limitReached } from "./rate-limit";
 
 interface Message {
   role: "user" | "assistant";
@@ -17,6 +17,11 @@ export const maxDuration = 45;
 const CHAT_MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"];
 const UNAVAILABLE = "The chat is unavailable right now. Please try again in a bit.";
 const RESTING = "I have talked a lot today and need a short break. The suggested questions still work, or email me at lokeshbabukolamala@gmail.com.";
+
+const LIMITS = {
+  minute: "You're sending messages quickly. Give me a minute and try again.",
+  day: "That is enough of me for one day. Come back tomorrow, or email me at lokeshbabukolamala@gmail.com.",
+};
 
 const ACCUSATION = /\b(scam|fake[ds]?|fraud|cheat\w*|cop(y|ied)|stole|steal|lie[ds]?|liar|lying|useless|trash|garbage|terrible|worst|bad)\b/i;
 const DEFENCE = "Big claim, zero receipts. The code for most of my projects is public on GitHub, so go find me a line that proves it.";
@@ -116,9 +121,8 @@ export async function POST(req: Request) {
     if (!isSameOrigin(req)) return jsonResponse({ error: "Forbidden" }, 403);
 
     const visitor = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-    if (isRateLimited(visitor)) {
-      return jsonResponse({ error: "You're sending messages quickly. Give me a minute and try again." }, 429);
-    }
+    const limit = limitReached(visitor);
+    if (limit) return jsonResponse({ error: LIMITS[limit] }, 429);
 
     const { messages } = await req.json();
     if (!Array.isArray(messages)) return jsonResponse({ error: "Invalid messages format. Expected an array." }, 400);

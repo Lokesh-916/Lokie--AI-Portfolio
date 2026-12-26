@@ -8,11 +8,13 @@ const MAX_TRACKED = 5_000;
 
 const hits = new Map<string, number[]>();
 
-export function isRateLimited(key: string, now = Date.now()) {
+/** Which limit the visitor has reached, or null when they may go on */
+export function limitReached(key: string, now = Date.now()): "minute" | "day" | null {
   const recent = (hits.get(key) ?? []).filter((time) => now - time < DAY_MS);
-  if (recent.length >= MAX_PER_DAY || recent.filter((time) => now - time < WINDOW_MS).length >= MAX_REQUESTS) {
+  const limit = recent.length >= MAX_PER_DAY ? "day" : recent.filter((time) => now - time < WINDOW_MS).length >= MAX_REQUESTS ? "minute" : null;
+  if (limit) {
     hits.set(key, recent);
-    return true;
+    return limit;
   }
 
   recent.push(now);
@@ -22,5 +24,5 @@ export function isRateLimited(key: string, now = Date.now()) {
   if (hits.size > MAX_TRACKED) {
     hits.delete(hits.keys().next().value!);
   }
-  return false;
+  return null;
 }
