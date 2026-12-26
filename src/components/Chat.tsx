@@ -11,9 +11,7 @@ import { Lokie, type Mood } from '@/components/Lokie';
 import { PROJECTS } from '@/content/projects';
 import { SUGGESTIONS } from '@/content/suggestions';
 import { ask, keep, restore, type Message } from '@/lib/ask';
-import { sendConversationEmailIfNeeded } from '@/lib/chat-utils';
 
-const IDLE_EMAIL_MS = 2 * 60 * 1000;
 const ICONS = { Projects: Layers, Work: Briefcase, Thinking: Sparkle, Life: Mountain };
 const TOPICS = (Object.keys(SUGGESTIONS) as (keyof typeof SUGGESTIONS)[]).map((name) => ({ name, icon: ICONS[name], ask: SUGGESTIONS[name] as readonly string[] }));
 
@@ -58,7 +56,7 @@ export function Chat() {
     setBusy(true);
 
     try {
-      await ask(history, controller.signal, (visible) => update([...history, { role: 'assistant', content: visible }]));
+      await ask(history, controller.signal, (visible, seal) => update([...history, { role: 'assistant', content: visible, seal }]));
     } catch (e) {
       if (!controller.signal.aborted) setError((e as Error).message);
     } finally {
@@ -81,16 +79,6 @@ export function Chat() {
     const el = log.current;
     if (el && messages.length) el.scrollTop = el.scrollHeight;
   }, [messages, busy, error]);
-
-  // The visitor is told about this copy under the message box
-  useEffect(() => {
-    const email = () => {
-      if (latest.current.at(-1)?.role === 'assistant') sendConversationEmailIfNeeded(latest.current);
-    };
-    const timer = setTimeout(email, IDLE_EMAIL_MS);
-    window.addEventListener('pagehide', email);
-    return () => { clearTimeout(timer); window.removeEventListener('pagehide', email); };
-  }, [messages]);
 
   const clear = () => {
     request.current?.abort();
@@ -164,7 +152,6 @@ export function Chat() {
               <button aria-label="Send" disabled={!input.trim()}><ArrowUp size={20} aria-hidden="true" /></button>
             )}
           </form>
-          <p>Lokesh may be emailed this chat and your IP address, so leave out anything private.</p>
         </div>
       </div>
       </section>

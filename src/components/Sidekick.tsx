@@ -36,8 +36,8 @@ export function Sidekick() {
   const send = async (content: string) => {
     const c = content.trim(); if (!c || busy) return;
     const run = new AbortController(), history: Message[] = [...restore(), { role: 'user', content: c }]; job.current = run;
-    setOpen(true); setQ(c); setAnswer(''); setError(''); setText(''); setBusy(true); let got = '';
-    try { await ask(history, run.signal, (t) => { got = t; setAnswer(plain(t)); }); if (got) keep([...history, { role: 'assistant', content: got }]); }
+    setOpen(true); setQ(c); setAnswer(''); setError(''); setText(''); setBusy(true); let got = '', sealed: string | undefined;
+    try { await ask(history, run.signal, (t, seal) => { got = t; sealed = seal; setAnswer(plain(t)); }); if (got) keep([...history, { role: 'assistant', content: got, seal: sealed }]); }
     catch (e) { if (!run.signal.aborted) setError((e as Error).message); }
     finally { if (job.current === run) setBusy(false); }
   };

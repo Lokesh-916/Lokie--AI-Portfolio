@@ -28,7 +28,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 // Adding ?intro to the address plays it again.
 const gate = `(function(d){try{var t=localStorage.getItem('theme')}catch(e){}
 d.dataset.theme=t==='dark'?'dark':'light';
-try{if((/[?&]intro/.test(location.search)||!sessionStorage.getItem('seen'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('loading');new Image().src='/load/'+d.dataset.theme+(innerHeight>=innerWidth?'-tall':'-wide')+'.avif';setTimeout(function(){d.classList.remove('loading','opening-out')},7500)}sessionStorage.setItem('seen','1')}catch(e){}})(document.documentElement)`;
+try{if((/[?&]intro/.test(location.search)||!sessionStorage.getItem('seen'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('loading');setTimeout(function(){d.classList.remove('loading','opening-out')},7500)}sessionStorage.setItem('seen','1')}catch(e){}})(document.documentElement)`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

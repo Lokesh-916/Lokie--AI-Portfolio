@@ -1,6 +1,4 @@
-import { PROJECTS } from './projects';
-
-/** Questions the chat offers. The chat route lets these straight through, so an offered question is never turned away. */
+/** Questions the chat offers. Each one has a ready answer in answers.ts. */
 export const SUGGESTIONS = {
   Projects: ['Which project are you most proud of?', 'How does MR. Video understand a long video?', 'How does Case Diary avoid making things up?', 'What does ProtoFlow do differently?'],
   Work: ['What do you do at Forage AI?', 'What kind of role are you looking for?', 'What did you learn from your internships?', 'What are you best at?'],
@@ -28,6 +26,3 @@ export const PAGE_ASKS: Record<string, string> = {
   '/contact': 'What kind of role are you looking for?',
 };
 export const howAsk = (name: string) => `How does ${name} work?`;
-
-/** The chat route lets every offered question straight through */
-export const OFFERED = new Set<string>([...Object.values(SUGGESTIONS).flat(), ...RIDE_ASKS.map((r) => r.ask), ...Object.values(PAGE_ASKS), ...PROJECTS.map((p) => howAsk(p.name))]);
