@@ -28,8 +28,8 @@ export function Sidekick() {
   useEffect(() => { const foot = document.querySelector('.foot'); setAway(false); if (!foot) return; const eye = new IntersectionObserver(([e]) => setAway(e.isIntersecting), { rootMargin: '0px 0px -12% 0px' }); eye.observe(foot); return () => eye.disconnect(); }, [path]);
   useEffect(() => { if (!open) return; const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; addEventListener('keydown', key); return () => removeEventListener('keydown', key); }, [open]);
   useEffect(() => { const el = box.current; if (el) el.scrollTop = el.scrollHeight; }, [answer]);
-  // Off the first screen the question shows for a while, then only his face and name stay
-  useEffect(() => { if (first) { setSmall(false); return; } setSmall(false); const t = setTimeout(() => setSmall(true), 7000); return () => clearTimeout(t); }, [line, first]);
+  // Off the first screen the question shows for a while, then only his face and name stay. Phones have no room for the question.
+  useEffect(() => { if (first) { setSmall(false); return; } if (matchMedia('(max-width: 860px)').matches) { setSmall(true); return; } setSmall(false); const t = setTimeout(() => setSmall(true), 7000); return () => clearTimeout(t); }, [line, first]);
 
   if (path === '/chat') return null;
 

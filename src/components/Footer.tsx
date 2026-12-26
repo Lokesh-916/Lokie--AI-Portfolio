@@ -12,7 +12,7 @@ export function Footer() {
         <nav aria-label="Elsewhere"><h3>Elsewhere</h3><a href={GITHUB} target="_blank" rel="noopener">GitHub</a><a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a><a href={RESUME} target="_blank" rel="noopener">Resume</a><Link href="/contact">Contact</Link></nav>
       </div>
       <Fetch><span className="sign" aria-hidden="true">Lokesh</span></Fetch>
-      <p className="wrap rights">© {new Date().getFullYear()} Lokesh Babu. Film rendered in Blender for this site, with scanned plants and skies from Poly Haven.</p>
+      <p className="wrap rights">© {new Date().getFullYear()} Lokesh Babu</p>
     </footer>
   );
 }

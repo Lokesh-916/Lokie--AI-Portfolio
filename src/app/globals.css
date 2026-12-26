@@ -460,3 +460,27 @@ html.opening-out .loader { animation: i-out 260ms linear both; } @keyframes i-ou
 }
 @media (max-height: 760px) and (min-width: 861px) { .kick.start-here.in:not(.up) { transform: translateX(max(330px, 29.5vw)); } .kick.start-here:not(.up) .pup { width: 72px; height: 104px; } .kick.start-here:not(.up) .nudge { max-width: 272px; } .kick.start-here:not(.up) .nudge p { padding: 11px 15px 12px; font-size: 15px; } .kick.start-here:not(.up) .ask { min-height: 46px; padding-left: 15px; font-size: 15px; } .kick.start-here:not(.up) .ask i { width: 34px; height: 34px; } .chat .start h1 { font-size: 3.25rem; } .ghost { font-size: min(12.2vw, 26svh) !important; } }
 @media (prefers-reduced-motion: reduce) { .still-pic.dots { --dot: 9.4px; } .winding img { display: none; } }
+
+/* ---------- short pages on phones ---------- */
+.ride { height: calc((var(--long) + 1) * 100svh); } .dial { height: calc(100svh + var(--turns) * 34svh); } .climb { height: calc(100svh + var(--stops) * 75svh); }
+.slim-only { display: none; }
+@media (max-width: 800px), (orientation: portrait) {
+  .wide-only { display: none; } .slim-only { display: inline; }
+  .dial { height: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .dial .pin { position: relative; height: clamp(630px, 84svh, 720px); } .dial .stage { top: 24px; }
+}
+@media (max-width: 860px), (orientation: portrait) {
+  .ride { height: calc((var(--long) * 0.5 + 1) * 100svh); } .climb { height: calc(100svh + var(--stops) * 36svh); }
+  /* Cards that used to pile up sit side by side, with the next one peeking in */
+  .skills, .mosaic, .uses { display: flex; gap: 12px; width: auto; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; } .mosaic { margin-inline: 0; max-width: none; margin-top: 28px; } .uses { margin-top: 28px; }
+  :is(.skills, .mosaic, .uses)::-webkit-scrollbar { display: none; } :is(.skills, .mosaic, .uses) > * { flex: 0 0 min(80%, 340px); scroll-snap-align: start; } .mosaic article { min-height: 430px !important; } .uses a { min-height: 220px; }
+  .skills { align-items: flex-start; } .skills > div { align-content: start; padding: 24px; border-radius: 28px; }
+  .page { padding-top: 112px; padding-bottom: 72px; } .block { margin-top: 72px; } .life, .puts, .every, .reach { padding-bottom: 32px; } .puts, .every { padding-top: 64px; } .threads { padding-top: 56px; }
+  .walk li { min-height: 30svh; } .walk ol { padding-block: 3svh 10svh; } .product section { margin-top: 72px; }
+  .numbers { display: grid; gap: 18px; } .numbers div { display: grid; grid-template-columns: 9.5rem 1fr; align-items: center; gap: 14px; } .numbers dd { order: -1; font-size: 2.5rem; } .numbers dt { margin: 0; font-size: 1rem; }
+  .doors { grid-template-columns: 1fr 1fr; margin-top: 28px; } .doors .tile, .doors .in, .doors .git { min-height: 168px; padding: 20px; } .doors .ask { grid-column: 1 / -1; order: 1; align-items: flex-start; } .doors .ask h3 { max-width: 7ch; text-align: left; } .doors .ask p { max-width: 20ch; } .doors .huge { font-size: min(11.5vw, 3.75rem); }
+  .foot { margin-top: 48px; padding-top: 40px; } .foot .top { gap: 22px; } .foot .pitch { gap: 16px; } .foot nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 20px; } .foot nav h3 { display: none; } .foot nav a { padding-block: 9px; font-size: 1rem; } .foot nav + nav { margin-top: -22px; } .foot nav a:is([href='/work'], [href='/about'], [href='/chat'], [href='/contact']) { display: none; } .fetch { height: 210px; }
+}
+@media (max-width: 860px) {
+  /* The dial above already shows every project in full, so this is only a quick index */
+  .every .grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; } .every .tile { min-height: 0; padding: 11px 18px; border-radius: 24px; } .every .tile > :not(h3) { display: none; } .every .tile h3 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.02em; }
+}

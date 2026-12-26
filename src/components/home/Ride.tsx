@@ -110,7 +110,7 @@ export function Ride({ children }: { children: React.ReactNode }) {
   const key = () => { if (motor.current) { motor.current.stop(); motor.current = null; setLoud(false); } else { motor.current = startEngine(); setLoud(true); } };
 
   return (
-    <section className="ride" ref={root} style={{ height: `${(SCREENS + 1) * 100}svh` }} aria-label="One long motorcycle ride, from green hills to a camp under snow peaks">
+    <section className="ride" ref={root} style={{ '--long': SCREENS } as React.CSSProperties} aria-label="One long motorcycle ride, from green hills to a camp under snow peaks">
       <div className="ride-pin" ref={pin}>
         <canvas ref={canvas} aria-hidden="true" />
         <div className="spots" ref={spots}>{DOGS.map((d) => <button key={d.id} data-dog={d.id} style={{ visibility: 'hidden' }} aria-label={`Pat the ${d.name}`} onClick={(e) => pat(d, e)} />)}</div>
