@@ -45,7 +45,7 @@ export function Ride({ children }: { children: React.ReactNode }) {
     const title = box.querySelector<HTMLElement>('.ghost'), buttons = new Map(Array.from(spots.current!.querySelectorAll<HTMLElement>('button')).map((b) => [b.dataset.dog!, b]));
     const phone = () => box.clientWidth < 800 || box.clientWidth < box.clientHeight;
     const letters = openLetters(phone());
-    let small = phone(), w = 1, h = 1, dpr = 1, frame = 0, last = 0, cur = -1, pace = 0, time = 0, told = -99, dead = false, shown = false, seen = true, tracks: Tracks | null = null, hush = 0, quality = 1, slow = 0;
+    let small = phone(), w = 1, h = 1, dpr = 1, frame = 0, last = 0, cur = -1, pace = 0, time = 0, told = -99, dead = false, shown = false, seen = true, tracks: Tracks | null = null, hush = 0, quality = 1, slow = 0, stale = false;
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 }, air = new Float32Array(130 * 4);
     let reel: Film | null = null, next: Film | null = null, turn = 0, shape: Shape = 'wide', video = false;      // next is the other theme on its way in
     const open = (theme: string) => { shape = box.clientWidth < box.clientHeight ? 'tall' : 'wide'; const base = `/ride/${theme}/${shape}`; return video ? new Strip(`${base}/v3`, STRIP, small ? 3 : 4, plainer) : new Reel(base, FRAMES[shape], small ? 10 : 16); };
@@ -66,7 +66,7 @@ export function Ride({ children }: { children: React.ReactNode }) {
 
     const step = (t: number) => {
       if (dead) return; frame = 0; if (!seen || document.hidden) { motor.current?.drive(0, 0, 0.1); return; } frame = requestAnimationFrame(step);
-      const dt = Math.min((t - last) / 1000, 0.05), raw = (t - last); last = t; time += dt;
+      const dt = Math.min((t - last) / 1000, 0.05), raw = (t - last); last = t; time += dt; if (stale) { stale = false; lay(); }      // resizing wipes the canvas, so it only happens right before a new picture is drawn
       const r = el.getBoundingClientRect(), goal = metresAt(-r.top / (r.height - h)), before = cur, gap = goal - cur;
       // The camera glides after the scroll, with a top speed, so a flick of the wheel is still one smooth move
       if (cur < 0 || still) cur = goal; else { const top = Math.max(30, Math.abs(gap) * 1.8), want = Math.max(-top, Math.min(top, gap * 5.5)); pace = mix(pace, want, 1 - Math.exp(-dt * 9)); cur = clamp((cur + pace * dt) / METRES) * METRES; }
@@ -91,7 +91,7 @@ export function Ride({ children }: { children: React.ReactNode }) {
         const [px, py, ph] = stage.place(now.a, view, v[0], v[1], v[2]), size = clamp((ph * h) / h, 44 / h, 0.8) * h, ok = px > 0 && px < 1 && py > 0.06 && py < 0.97 && ph * h > 22; btn.style.visibility = ok ? 'visible' : 'hidden'; if (ok) { btn.style.width = btn.style.height = `${size.toFixed(0)}px`; btn.style.transform = `translate(${(px * w).toFixed(1)}px,${(py * h).toFixed(1)}px) translate(-50%,-50%)`; }
       }
       // A device that cannot keep up gets a slightly softer picture
-      slow = mix(slow, raw > 30 && raw < 200 ? 1 : 0, 0.02); if (slow > 0.6 && quality > 0.6) { quality *= 0.8; slow = 0; lay(); }
+      slow = mix(slow, raw > 30 && raw < 200 ? 1 : 0, 0.02); if (slow > 0.6 && quality > 0.6) { quality *= 0.8; slow = 0; stale = true; }
     };
     const kick = () => { if (!frame && !dead) { last = performance.now(); frame = requestAnimationFrame(step); } };
 
@@ -101,7 +101,7 @@ export function Ride({ children }: { children: React.ReactNode }) {
     const move = (e: PointerEvent) => { if (e.pointerType !== 'mouse' && !e.buttons) return; const r = box.getBoundingClientRect(); letters.mouse.x = e.clientX - r.left; letters.mouse.y = e.clientY - r.top; if (e.pointerType === 'mouse') { mouse.tx = (e.clientX / w - 0.5) * 1.3; mouse.ty = (e.clientY / h - 0.5) * 1.3; } }, leave = () => { letters.mouse.x = letters.mouse.y = -999; };
     const off = onTheme((t) => { if (!stage || !reel) return; next?.drop(); next = null; turn = 0; if (!reel.base.includes(`/${t}/`)) next = open(t); kick(); });
     const hide = () => { if (document.hidden) motor.current?.drive(0, 0, 0.1); kick(); };
-    const size = new ResizeObserver(lay), eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) kick(); }); size.observe(box); eye.observe(el);
+    const size = new ResizeObserver(() => { stale = true; kick(); }), eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) kick(); }); size.observe(box); eye.observe(el);
     const lost = (e: Event) => { e.preventDefault(); box.classList.remove('live'); box.classList.add('plain'); dead = true; };
     addEventListener('pointermove', move, { passive: true }); addEventListener('pointerup', leave); document.addEventListener('visibilitychange', hide); cv.addEventListener('webglcontextlost', lost);
     return () => { dead = true; cancelAnimationFrame(frame); off(); size.disconnect(); eye.disconnect(); reel?.drop(); next?.drop(); motor.current?.stop(); motor.current = null; removeEventListener('pointermove', move); removeEventListener('pointerup', leave); document.removeEventListener('visibilitychange', hide); cv.removeEventListener('webglcontextlost', lost); };

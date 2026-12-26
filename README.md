@@ -26,7 +26,7 @@ pnpm install
 pnpm dev
 ```
 
-The chat needs `GROQ_API_KEY` in `.env.local`. Emailing chat transcripts needs `RESEND_API_KEY` and `YOUR_EMAIL`; see [EMAIL_SETUP.md](EMAIL_SETUP.md).
+The chat needs `GROQ_API_KEY` in `.env.local`.
 
 ## Change the content
 
